@@ -3,9 +3,10 @@ import type { ComicBook } from "../../interfaces/ComicBook";
 /** How a copy was sold. The market it was sold in shows in its cover price's currency. */
 export const DISTRIBUTIONS = ["Newsstand", "Direct", "Whitman", "Other"] as const;
 
-/** "Reprint" is for a later printing whose number is unknown. */
-export const REPRINT = "Reprint";
-export const PRINTINGS = [...["1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th", "9th", "10th"], REPRINT] as const;
+const NUMBERED_PRINTINGS = ["1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th", "9th", "10th"];
+/** "Reprint" is for a later printing whose number is unknown; the others are known by name. */
+const NAMED_PRINTINGS = ["Reprint", "Diamond reprint"];
+export const PRINTINGS: readonly string[] = [...NUMBERED_PRINTINGS, ...NAMED_PRINTINGS];
 
 export const DEFAULT_CURRENCY = "USD";
 
@@ -59,7 +60,7 @@ interface Wording {
 
 function describeVersion(version: Version, wording: Wording): string {
   const { distribution, printing } = version;
-  const isNumbered = printing && printing !== REPRINT;
+  const isNumbered = printing && !NAMED_PRINTINGS.includes(printing);
   const parts = [distribution, coverPriceLabel(version), isNumbered ? `${printing} ${wording.printing}` : printing];
   return parts.filter(Boolean).join(wording.separator);
 }

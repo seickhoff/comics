@@ -12,7 +12,7 @@ export interface ComicBook {
   type?: string;
   /** How this copy was sold: "Newsstand" or "Direct". */
   distribution?: string;
-  /** "1st", "2nd" and so on, or "Reprint". */
+  /** "1st", "2nd" and so on, "Reprint" or "Diamond reprint". */
   printing?: string;
   /** What is printed on the cover: "0.35". */
   coverPrice?: string;

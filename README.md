@@ -192,12 +192,12 @@ Collections are stored as JSON arrays with the following structure:
 
 All four are optional, and hidden in the desktop table until you turn their columns on.
 
-| Field           | Values                                                         |
-| --------------- | -------------------------------------------------------------- |
-| `distribution`  | `Newsstand`, `Direct`, `Whitman` or `Other`                    |
-| `printing`      | `1st` to `10th`, or `Reprint` when the number is unknown       |
-| `coverPrice`    | The price on the cover, such as `0.35`                         |
-| `coverCurrency` | `USD`, `CAD`, `GBP` or `AUD`. `USD` when there is only a price |
+| Field           | Values                                                           |
+| --------------- | ---------------------------------------------------------------- |
+| `distribution`  | `Newsstand`, `Direct`, `Whitman` or `Other`                      |
+| `printing`      | `1st` to `10th`, `Reprint` (number unknown) or `Diamond reprint` |
+| `coverPrice`    | The price on the cover, such as `0.35`                           |
+| `coverCurrency` | `USD`, `CAD`, `GBP` or `AUD`. `USD` when there is only a price   |
 
 ### Grade Codes
 

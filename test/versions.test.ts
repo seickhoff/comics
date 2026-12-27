@@ -23,6 +23,7 @@ describe("a comic's version", () => {
   it("is described from its fields", () => {
     expect(versionLabel({ ...newsstand, printing: "2nd" })).toBe("Newsstand · 35¢ · 2nd printing");
     expect(versionLabel({ printing: "Reprint" })).toBe("Reprint");
+    expect(versionLabel({ printing: "Diamond reprint" })).toBe("Diamond reprint");
     expect(versionLabel(comic())).toBe("");
   });
   it("can be searched for", () => {

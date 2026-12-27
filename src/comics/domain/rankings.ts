@@ -1,0 +1,77 @@
+import type { ComicBook } from "../../interfaces/ComicBook";
+import { comicName, COPIES, describeCount, dollarsOf, formatDollars, ISSUES, publisherLine } from "./comicFormat";
+import { decadeFilter, exactFilters, type Filters } from "./filters";
+import type { CollectionStatistics, Tally } from "./statistics";
+
+export interface RankedItem {
+  readonly label: string;
+  readonly detail?: string;
+  readonly value: string;
+  /** Shows just this item's comics. */
+  readonly filters: Filters;
+}
+
+export interface Ranking {
+  readonly id: string;
+  readonly title: string;
+  readonly items: RankedItem[];
+}
+
+type Series = Pick<ComicBook, "title" | "publisher" | "volume">;
+type Issue = Series & Pick<ComicBook, "issue">;
+
+/** The collection's rankings, leaving out any with nothing in them. */
+export function rankCollection(statistics: CollectionStatistics): Ranking[] {
+  const rankings: Ranking[] = [
+    { id: "valuable", title: "Most Valuable", items: statistics.allValuableComics.filter(dollarsOf).map(rankByValue) },
+    { id: "titles", title: "Titles", items: statistics.allTitlesByCount.map(rankTitle) },
+    { id: "writers", title: "Writers", items: statistics.allWriters.map(rankName("writer")) },
+    { id: "artists", title: "Artists", items: statistics.allArtists.map(rankName("artist")) },
+    { id: "publishers", title: "Publishers", items: statistics.allPublishers.map(rankName("publisher")) },
+    { id: "conditions", title: "Condition", items: statistics.conditionBreakdown.map(rankCondition) },
+    { id: "decades", title: "Decades", items: statistics.comicsByDecade.map(rankDecade) },
+    { id: "duplicates", title: "Duplicates", items: statistics.allDuplicates.map(rankDuplicate) },
+  ];
+  return rankings.filter(({ items }) => items.length > 0);
+}
+
+function rankByValue(comic: ComicBook): RankedItem {
+  return { ...describeIssue(comic), value: formatDollars(comic.value) };
+}
+
+function rankDuplicate(copies: Issue & { count: number }): RankedItem {
+  return { ...describeIssue(copies), value: describeCount(copies.count, COPIES) };
+}
+
+function rankTitle({ title, publisher, volume, count }: Series & { count: number }): RankedItem {
+  return {
+    label: title,
+    detail: publisherLine({ publisher, volume }),
+    value: describeCount(count, ISSUES),
+    filters: exactFilters({ title, publisher, volume }),
+  };
+}
+
+function rankName(field: "writer" | "artist" | "publisher"): (tally: Tally) => RankedItem {
+  return ({ name, count }) => ({
+    label: name,
+    value: count.toLocaleString(),
+    filters: exactFilters({ [field]: name }),
+  });
+}
+
+function rankCondition({ condition, count }: { condition: string; count: number }): RankedItem {
+  return { label: condition, value: count.toLocaleString(), filters: exactFilters({ condition }) };
+}
+
+function rankDecade({ decade, count }: { decade: string; count: number }): RankedItem {
+  return { label: decade, value: count.toLocaleString(), filters: decadeFilter(decade) };
+}
+
+function describeIssue({ title, publisher, volume, issue }: Issue): Omit<RankedItem, "value"> {
+  return {
+    label: comicName({ title, issue }),
+    detail: publisherLine({ publisher, volume }),
+    filters: exactFilters({ title, publisher, volume, issue }),
+  };
+}

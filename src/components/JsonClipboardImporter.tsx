@@ -1,75 +1,24 @@
 import { useState } from "react";
 import { useAppContext } from "../hooks/useAppContext";
+import { IMPORT, useCollectionImport } from "../collection/adapters/useCollectionImport";
 import { useToast } from "../context/ToastContext";
 import { Button, Alert, Form } from "react-bootstrap";
-import { loadCollectionData } from "../utils/collectionLoader";
-import { defaultColumns, defaultMobileColumns, defaultDesktopColumns } from "../config/columnDefaults";
 
 export function JsonClipboardImporter() {
-  const {
-    setJsonData,
-    setFileName,
-    setColumns,
-    setMobileColumns,
-    setDesktopColumns,
-    setFilters,
-    setUseOrFiltering,
-    setTableSortConfig,
-    setMobileTableSortConfig,
-    setDesktopTableSortConfig,
-    setSettings,
-    settings,
-  } = useAppContext();
+  const { settings } = useAppContext();
+  const { importFile } = useCollectionImport();
   const { addToast } = useToast();
   const [pastedJson, setPastedJson] = useState("");
   const [error, setError] = useState<string | null>(null);
 
   const handleImport = () => {
     setError(null);
-
-    if (!pastedJson.trim()) {
-      setError("Please paste JSON data first");
-      return;
-    }
-
-    try {
-      const rawData = JSON.parse(pastedJson);
-
-      const result = loadCollectionData(
-        rawData,
-        {
-          setJsonData,
-          setFileName,
-          setColumns,
-          setMobileColumns,
-          setDesktopColumns,
-          setFilters,
-          setUseOrFiltering,
-          setTableSortConfig,
-          setMobileTableSortConfig,
-          setDesktopTableSortConfig,
-          setSettings,
-          defaultColumns,
-          defaultMobileColumns,
-          defaultDesktopColumns,
-        },
-        settings.defaultFilename
-      );
-
-      if (result.success) {
-        // Clear the textarea and show success
-        setPastedJson("");
-        addToast({
-          title: "Success",
-          body: `Imported ${result.count} comics successfully!`,
-          bg: "success",
-        });
-      } else {
-        setError(result.error || "Failed to import collection");
-      }
-    } catch (err) {
-      console.error(err);
-      setError("Invalid JSON format. Please check your data and try again.");
+    const outcome = importFile({ name: settings.defaultFilename, text: pastedJson });
+    if (outcome.result === IMPORT.imported) {
+      setPastedJson("");
+      addToast({ title: "Success", body: `Imported ${outcome.count} comics successfully!`, bg: "success" });
+    } else if (outcome.result === IMPORT.failed) {
+      setError(outcome.message);
     }
   };
 

@@ -1,45 +1,43 @@
-import { useEffect } from "react";
-import { BrowserRouter as Router } from "react-router-dom";
-import { AppProvider } from "./context/AppProvider";
+import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 import { AppNavbar } from "./components/AppNavbar";
 import { AppRoutes } from "./routes/AppRoutes";
 import { ToastProvider } from "./context/ToastContext";
-import { useBeforeUnloadPrompt } from "./hooks/useBeforeUnloadPrompt";
-import { useAppContext } from "./hooks/useAppContext";
+import { useIsMobile } from "./hooks/useIsMobile";
+import { MobileApp } from "./mobile/MobileApp";
+import { JoinPage } from "./account/ui/JoinPage";
+import { PasskeyLinkPage } from "./account/ui/PasskeyLinkPage";
+import { SessionGate } from "./account/ui/SessionGate";
 
 function AppContent() {
-  const { jsonData, setIsMobileView } = useAppContext();
-
-  // Only warn if there's data loaded
-  const hasLoadedData = Array.isArray(jsonData) && jsonData.length > 0;
-  useBeforeUnloadPrompt(hasLoadedData);
-
-  // Listen for viewport changes
-  useEffect(() => {
-    const handleResize = () => {
-      setIsMobileView(window.innerWidth < 768);
-    };
-
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, [setIsMobileView]);
+  if (useIsMobile()) return <MobileApp />;
 
   return (
-    <Router>
+    <>
       <AppNavbar />
       <div className="container mt-4">
         <AppRoutes />
       </div>
-    </Router>
+    </>
   );
 }
 
 export function App() {
   return (
-    <AppProvider>
+    <Router>
       <ToastProvider>
-        <AppContent />
+        <Routes>
+          <Route path="/join/:token" element={<JoinPage />} />
+          <Route path="/passkey/:token" element={<PasskeyLinkPage />} />
+          <Route
+            path="*"
+            element={
+              <SessionGate>
+                <AppContent />
+              </SessionGate>
+            }
+          />
+        </Routes>
       </ToastProvider>
-    </AppProvider>
+    </Router>
   );
 }

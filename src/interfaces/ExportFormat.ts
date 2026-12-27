@@ -1,5 +1,5 @@
 import { ComicBook, ColumnConfig, ColumnKey } from "./ComicBook";
-import { AppSettings, SortConfig } from "../context/AppContext";
+import { AppSettings, SortConfig } from "../interfaces/Settings";
 
 export interface ExportFormat {
   // Metadata

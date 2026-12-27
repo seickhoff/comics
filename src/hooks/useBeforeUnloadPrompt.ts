@@ -1,19 +1,13 @@
 import { useEffect } from "react";
 
-/**
- * Warns the user before refreshing, closing, or navigating away.
- * Must be mounted at the top of your app.
- */
-export function useBeforeUnloadPrompt(enabled: boolean) {
+/** Warns before closing or refreshing the page while something would be lost. */
+export function useBeforeUnloadPrompt(wouldLoseWork: () => boolean) {
   useEffect(() => {
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
-      if (!enabled) return;
-
-      e.preventDefault();
-      return "";
+      if (wouldLoseWork()) e.preventDefault();
     };
 
     window.addEventListener("beforeunload", handleBeforeUnload);
     return () => window.removeEventListener("beforeunload", handleBeforeUnload);
-  }, [enabled]);
+  }, [wouldLoseWork]);
 }

@@ -1,127 +1,32 @@
 import { useState } from "react";
 import { useAppContext } from "../hooks/useAppContext";
+import { useCollectionExport } from "../collection/adapters/useCollectionExport";
 import { useToast } from "../context/ToastContext";
 import { Button, Alert, Form, InputGroup } from "react-bootstrap";
-import { normalizeComicBook } from "../utils/normalizeComicBook";
-import { ExportFormat } from "../interfaces/ExportFormat";
 
 export function JsonFileDownloader() {
-  const {
-    jsonData,
-    fileName,
-    setFileName,
-    columns,
-    mobileColumns,
-    desktopColumns,
-    filters,
-    useOrFiltering,
-    tableSortConfig,
-    mobileTableSortConfig,
-    desktopTableSortConfig,
-    settings,
-  } = useAppContext();
+  const { jsonData, fileName, setFileName } = useAppContext();
+  const { copy, download, addTimestamp } = useCollectionExport();
   const { addToast } = useToast();
   const [copySuccess, setCopySuccess] = useState(false);
 
   if (!fileName) return null;
 
-  const getExportData = () => {
-    // Normalize all data before export to ensure consistent types
-    const normalized = jsonData.map(normalizeComicBook);
-
-    // Create export format with metadata and app context
-    const exportData: ExportFormat = {
-      appName: "Comic Book Collection Manager",
-      version: "2.0",
-      exportDate: new Date().toISOString(),
-      columns,
-      mobileColumns,
-      desktopColumns,
-      filters,
-      useOrFiltering,
-      tableSortConfig,
-      mobileTableSortConfig,
-      desktopTableSortConfig,
-      settings,
-      comics: normalized,
-    };
-
-    return exportData;
-  };
-
-  const addTimestamp = () => {
-    const now = new Date();
-    const timestamp = [
-      now.getFullYear(),
-      String(now.getMonth() + 1).padStart(2, "0"),
-      String(now.getDate()).padStart(2, "0"),
-      String(now.getHours()).padStart(2, "0"),
-      String(now.getMinutes()).padStart(2, "0"),
-      String(now.getSeconds()).padStart(2, "0"),
-    ].join("-");
-
-    const nameParts = fileName.split(".");
-    const extension = nameParts.pop();
-    let baseName = nameParts.join(".");
-
-    // Remove existing timestamp pattern (yyyy-mm-dd-hh-mm-ss)
-    baseName = baseName.replace(/-\d{4}-\d{2}-\d{2}-\d{2}-\d{2}-\d{2}$/, "");
-
-    setFileName(`${baseName}-${timestamp}.${extension}`);
-  };
-
   const handleCopyToClipboard = async () => {
     try {
-      const exportData = getExportData();
-      const dataStr = JSON.stringify(exportData, null, 2);
-      await navigator.clipboard.writeText(dataStr);
+      await copy();
       setCopySuccess(true);
       setTimeout(() => setCopySuccess(false), 2000);
-      addToast({
-        title: "Success",
-        body: `Copied ${jsonData.length} comics to clipboard`,
-        bg: "success",
-      });
+      addToast({ title: "Success", body: `Copied ${jsonData.length} comics to clipboard`, bg: "success" });
     } catch (error) {
       console.error("Failed to copy to clipboard:", error);
-      addToast({
-        title: "Error",
-        body: "Failed to copy to clipboard",
-        bg: "danger",
-      });
+      addToast({ title: "Error", body: "Failed to copy to clipboard", bg: "danger" });
     }
   };
 
   const handleDownload = () => {
-    try {
-      const exportData = getExportData();
-      const dataStr = JSON.stringify(exportData, null, 2);
-      const blob = new Blob([dataStr], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = fileName;
-
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-
-      URL.revokeObjectURL(url);
-
-      addToast({
-        title: "Success",
-        body: `Downloaded ${jsonData.length} comics to ${fileName}`,
-        bg: "success",
-      });
-    } catch (error) {
-      console.error("Failed to download file:", error);
-      addToast({
-        title: "Error",
-        body: "Failed to download file",
-        bg: "danger",
-      });
-    }
+    download();
+    addToast({ title: "Success", body: `Downloaded ${jsonData.length} comics to ${fileName}`, bg: "success" });
   };
 
   return (

@@ -32,7 +32,7 @@ export const APP_CONFIG = {
   // Validation rules
   VALIDATION: {
     MIN_YEAR: 1900,
-    MAX_YEAR: new Date().getFullYear() + 2, // Allow up to 2 years in the future
+    MAX_YEARS_AHEAD: 2,
     MIN_ISSUE: 0,
   },
 } as const;
@@ -108,6 +108,7 @@ export const SUMMARY_CONFIG = {
 export const HEATMAP_CONFIG = {
   // Desktop grid
   DESKTOP: {
+    CELL_SIZE_PIXELS: 35,
     CELL_WIDTH: "35px",
     CELL_HEIGHT: "35px",
     YEAR_LABEL_WIDTH: "60px",

@@ -1,36 +1,33 @@
-import { useState, useMemo, useEffect } from "react";
 import { Form, Button, Row, Col } from "react-bootstrap";
 import Select from "react-select/creatable";
 import { ComicBook, GradeCode, GradeDescription } from "../interfaces/ComicBook";
-import { useToast } from "../context/ToastContext";
-import { generateBulkComics, calculateBulkAddCount } from "../utils/bulkComicGenerator";
-import { useComicFormOptions } from "../hooks/useComicFormOptions";
-import { getEmptyComic } from "../utils/comicDefaults";
+import { ComicFormOptions, useComicForm } from "../comics/adapters/useComicForm";
 import { BATCH_MARKERS } from "../config/constants";
 
-type ComicFormProps = {
-  mode: "add" | "edit";
-  existingComics: ComicBook[];
-  initialComic?: ComicBook;
+interface ComicFormProps extends Omit<ComicFormOptions, "onSubmit"> {
   onSubmit: (comic: ComicBook, isLastInBulk?: boolean, appendComments?: boolean) => void;
   onCancel?: () => void;
   isBatchMode?: boolean;
-};
+}
 
 export function ComicForm({ mode, existingComics, initialComic, onSubmit, onCancel, isBatchMode }: ComicFormProps) {
   const isEdit = mode === "edit";
-
-  const [comic, setComic] = useState<Partial<ComicBook>>(initialComic || getEmptyComic());
-  const [endingIssue, setEndingIssue] = useState<string>("");
-  const [appendComments, setAppendComments] = useState(false);
-
-  const { addToast } = useToast();
-
-  // reset when editing a different comic
-  useEffect(() => {
-    if (isEdit && initialComic) setComic(initialComic);
-  }, [initialComic, isEdit]);
-
+  const {
+    comic,
+    handleChange,
+    endingIssue,
+    setEndingIssue,
+    appendComments,
+    setAppendComments,
+    bulkAddCount,
+    submit,
+    options,
+  } = useComicForm({
+    mode,
+    existingComics,
+    initialComic,
+    onSubmit: ({ comic, isLastInRun, appendsComments }) => onSubmit(comic, isLastInRun, appendsComments),
+  });
   const {
     titleOptions,
     publisherOptions,
@@ -42,72 +39,12 @@ export function ComicForm({ mode, existingComics, initialComic, onSubmit, onCanc
     typeOptions,
     writerOptions,
     artistOptions,
-  } = useComicFormOptions(existingComics);
-
-  const handleChange = (key: keyof ComicBook, value: string | string[] | number) => {
-    setComic((prev) => ({ ...prev, [key]: value }));
-  };
+  } = options;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-
-    // Check if bulk add mode is active (add mode with ending issue filled)
-    if (!isEdit && endingIssue && comic.issue) {
-      const result = generateBulkComics(comic, comic.issue, endingIssue);
-
-      if (!result.success) {
-        addToast({
-          title: result.error?.includes("number") ? "Invalid Input" : "Invalid Range",
-          body: result.error || "Failed to generate bulk comics.",
-          bg: "danger",
-        });
-        return;
-      }
-
-      // Submit each comic, marking the last one
-      result.comics!.forEach((c, index) => {
-        const isLast = index === result.comics!.length - 1;
-        onSubmit(c, isLast, false);
-      });
-
-      // Reset form
-      setComic(getEmptyComic());
-      setEndingIssue("");
-
-      addToast({
-        title: "Comics Added",
-        body: `Successfully added ${result.comics!.length} comics to your collection.`,
-        bg: "success",
-      });
-    } else {
-      // Single comic add or edit
-      onSubmit(comic as ComicBook, false, appendComments);
-
-      if (!isEdit) {
-        setComic(getEmptyComic());
-        setEndingIssue("");
-        addToast({
-          title: "Comic Added",
-          body: "Successfully added to your collection.",
-          bg: "success",
-        });
-      } else {
-        addToast({
-          title: "Comic Updated",
-          body: "Changes saved successfully.",
-          bg: "info",
-        });
-      }
-    }
+    submit();
   };
-
-  // Calculate how many comics will be added
-  const bulkAddCount = useMemo(() => {
-    if (!isEdit && endingIssue && comic.issue) {
-      return calculateBulkAddCount(comic.issue, endingIssue);
-    }
-    return 0;
-  }, [isEdit, endingIssue, comic.issue]);
 
   return (
     <Form onSubmit={handleSubmit} className="p-3 border rounded shadow-sm mt-2">

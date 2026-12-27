@@ -1,0 +1,154 @@
+/*
+ * The phone theme, shared with HomeBase: dark navy, a sky-to-indigo accent and soft raised surfaces.
+ * It applies only while <html> carries data-shell="ios" (see DocumentPhoneLook), so desktop keeps Bootstrap's look.
+ */
+
+:root[data-shell="ios"] {
+  color-scheme: dark;
+  font-size: 15px;
+
+  --canvas: #232936;
+  --slab: linear-gradient(180deg, #4a63f0 0%, #58a2ea 100%);
+
+  --surface: linear-gradient(160deg, #343e53 0%, #262e3e 100%);
+  --surface-flat: #2c3446;
+  --surface-sunk: #212735;
+  --surface-border: rgb(255 255 255 / 6%);
+  --surface-border-lit: rgb(255 255 255 / 12%);
+  --bar-face: linear-gradient(180deg, #2c3343 0%, #232936 100%);
+  --line: rgb(255 255 255 / 9%);
+  --shade: rgb(12 15 22 / 64%);
+
+  --text: #fff;
+  --text-secondary: rgb(255 255 255 / 66%);
+  --text-faint: rgb(255 255 255 / 45%);
+  --on-backdrop: #fff;
+  --on-backdrop-soft: rgb(255 255 255 / 92%);
+  --on-accent: #fff;
+
+  --accent: #6db4f3;
+  --accent-gradient: linear-gradient(135deg, #3f8fe0 0%, #4a63f0 100%);
+  --danger: #ff8585;
+  --success: #3cc48d;
+  --swipe-danger: #d93a40;
+
+  --shadow-card: -6px -6px 16px rgb(255 255 255 / 3%), 10px 10px 30px rgb(12 15 22 / 45%);
+  --shadow-raised: -4px -4px 10px rgb(255 255 255 / 3%), 6px 6px 16px rgb(12 15 22 / 40%);
+  --shadow-inset: inset 4px 4px 10px rgb(12 15 22 / 45%), inset -3px -3px 8px rgb(255 255 255 / 4%);
+  --shadow-glow: 0 8px 24px rgb(74 99 240 / 35%);
+
+  --shadow-knob: 0 2px 6px rgb(0 0 0 / 30%);
+  --shadow-toast: 0 8px 28px rgb(12 15 22 / 45%);
+  --hairline: 1px;
+  --ring: 2px;
+
+  --space-1: 0.2rem;
+  --space-2: 0.3rem;
+  --space-3: 0.45rem;
+  --space-4: 0.55rem;
+  --space-5: 0.75rem;
+  --space-6: 1rem;
+  --space-7: 1.35rem;
+  --space-8: 2rem;
+  --gap-hair: 2px;
+  --gap-tight: 3px;
+
+  --text-tab: 10px;
+  --text-xs: 0.8rem;
+  --text-sm: 0.87rem;
+  --text-base: 1rem;
+  --text-lg: 1.08rem;
+  --text-xl: 1.35rem;
+  --text-title: 1.85rem;
+  --text-hero: 2.2rem;
+  /* Safari zooms into any field with text smaller than this. */
+  --text-input: 16px;
+  --tracking-tight: -0.02em;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  --radius-xs: 5px;
+  --radius-row: 1rem;
+  --radius-pill: 34px;
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1.25rem;
+
+  --touch: 44px;
+  --gutter: 1.1rem;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --tab-bar-height: 49px;
+  --tab-glyph-size: 26px;
+  --back-height: 36px;
+  --row-height: 48px;
+  --field-height: 46px;
+  --field-label-width: 6.2rem;
+  --chip-height: 34px;
+  --segment-height: 40px;
+  --search-height: 42px;
+  --comic-row-height: 60px;
+  --swipe-action-width: 78px;
+  --rank-width: 1.8em;
+  --switch-width: 51px;
+  --switch-height: 31px;
+  --switch-knob: 27px;
+  --switch-inset: 2px;
+  --switch-travel: 20px;
+  --sheet-bar-height: 54px;
+  --month-height: 32px;
+  --heat-cell-height: 30px;
+  --heat-year-width: 2.5rem;
+  --legend-width: 24px;
+  --legend-height: 14px;
+  --empty-offset: 18vh;
+  --empty-button-width: 14rem;
+  --welcome-offset: 14vh;
+  --welcome-width: 25rem;
+  --welcome-mark-size: 76px;
+
+  /* On the heatmap's own colors and on printed paper, whatever the appearance. */
+  --on-heat: #1f2531;
+  --paper: #fff;
+  --knob: #fff;
+  --ink: #000;
+
+  --layer-sheet: 100;
+  --layer-toast: 200;
+  --duration-fast: 0.2s;
+  --duration-medium: 0.25s;
+  --duration-slow: 0.35s;
+
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+:root[data-shell="ios"][data-theme="light"] {
+  color-scheme: light;
+
+  --canvas: #eef1f7;
+
+  --surface: linear-gradient(160deg, #fff 0%, #f1f4fa 100%);
+  --surface-flat: #f4f6fb;
+  --surface-sunk: #e6eaf2;
+  --surface-border: rgb(31 37 49 / 8%);
+  --surface-border-lit: #fff;
+  --bar-face: linear-gradient(180deg, #fff 0%, #eef1f7 100%);
+  --line: rgb(31 37 49 / 10%);
+  --shade: rgb(31 37 49 / 40%);
+
+  --text: #1f2531;
+  --text-secondary: #565e70;
+  --text-faint: #6f7689;
+
+  --accent: #3062dc;
+  --danger: #c92a30;
+  --success: #138a5a;
+
+  --shadow-card: 0 8px 24px rgb(23 37 110 / 20%);
+  --shadow-raised: 0 5px 14px rgb(23 37 110 / 20%);
+  --shadow-inset: inset 2px 2px 6px rgb(31 45 90 / 12%);
+}

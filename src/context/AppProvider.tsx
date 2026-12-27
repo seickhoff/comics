@@ -1,53 +1,81 @@
-import { useState, ReactNode } from "react";
+import { useCallback, useMemo, useState, ReactNode } from "react";
 import { AppContext, AppSettings, SortConfig } from "./AppContext";
 import { ColumnConfig, ColumnKey, ComicBook } from "../interfaces/ComicBook";
-import { APP_CONFIG, OVERSTREET_CONFIG, SUMMARY_CONFIG, HEATMAP_CONFIG } from "../config/constants";
-import { defaultColumns, defaultMobileColumns, defaultDesktopColumns } from "../config/columnDefaults";
+import { useIsMobile } from "../hooks/useIsMobile";
+import { useCollectionSync } from "../collection/adapters/useCollectionSync";
+import type { OpenedCollection } from "../collection/application/collectionOpening";
+import type { CollectionDocument } from "../collection/domain/collectionDocument";
 
-// Default settings from constants
-const getDefaultSettings = (): AppSettings => ({
-  defaultFilename: APP_CONFIG.DEFAULT_FILENAME,
-  defaultQuantity: APP_CONFIG.DEFAULTS.QUANTITY,
-  defaultCondition: APP_CONFIG.DEFAULTS.CONDITION,
-  defaultVolume: APP_CONFIG.DEFAULTS.VOLUME,
-  toastDuration: APP_CONFIG.UI.TOAST_DURATION,
-  maxTitleLength: APP_CONFIG.UI.MAX_TITLE_LENGTH,
-  maxCommentLength: APP_CONFIG.UI.MAX_COMMENT_LENGTH,
-  minYear: APP_CONFIG.VALIDATION.MIN_YEAR,
-  maxYear: new Date().getFullYear() + 2,
-  minIssue: APP_CONFIG.VALIDATION.MIN_ISSUE,
-  overstreetMaxCharsDesktop: OVERSTREET_CONFIG.MAX_CHARS_DESKTOP,
-  overstreetMaxCharsMobile: OVERSTREET_CONFIG.MAX_CHARS_MOBILE,
-  overstreetLinesPerPage: OVERSTREET_CONFIG.LINES_PER_PAGE,
-  summaryMaxListHeight: SUMMARY_CONFIG.MAX_LIST_HEIGHT,
-  heatmapColorHue: HEATMAP_CONFIG.COLORS.HUE,
-  heatmapColorSaturation: HEATMAP_CONFIG.COLORS.SATURATION,
-  heatmapColorLightnessMin: HEATMAP_CONFIG.COLORS.LIGHTNESS_MIN,
-  heatmapColorLightnessMax: HEATMAP_CONFIG.COLORS.LIGHTNESS_MAX,
-  heatmapCellSize: 35, // Desktop cell size in pixels
-});
+interface AppProviderProps {
+  opened: OpenedCollection;
+  onSignedOut: () => void;
+  children: ReactNode;
+}
 
-// AppProvider component that provides the global context
-export const AppProvider = ({ children }: { children: ReactNode }) => {
-  // Detect initial viewport
-  const [isMobileView, setIsMobileView] = useState(window.innerWidth < 768);
+// AppProvider component that provides the global context, and keeps it saved to the member's account
+export const AppProvider = ({ opened, onSignedOut, children }: AppProviderProps) => {
+  const initial = opened.document;
+  const isMobileView = useIsMobile();
 
-  const [columns, setColumns] = useState<ColumnConfig[]>(defaultColumns);
-  const [mobileColumns, setMobileColumns] = useState<ColumnConfig[]>(defaultMobileColumns);
-  const [desktopColumns, setDesktopColumns] = useState<ColumnConfig[]>(defaultDesktopColumns);
-  const [fileName, setFileName] = useState<string | null>(APP_CONFIG.DEFAULT_FILENAME);
+  const [columns, setColumns] = useState<ColumnConfig[]>(initial.columns);
+  const [mobileColumns, setMobileColumns] = useState<ColumnConfig[]>(initial.mobileColumns);
+  const [desktopColumns, setDesktopColumns] = useState<ColumnConfig[]>(initial.desktopColumns);
+  const [fileName, setFileName] = useState(initial.fileName);
   const [filters, setFilters] = useState<Record<ColumnKey, string>>({} as Record<ColumnKey, string>);
   const [isConfigOpen, setIsConfigOpen] = useState<boolean>(false);
-  const [jsonData, setJsonData] = useState<ComicBook[]>([]);
+  const [jsonData, setJsonData] = useState<ComicBook[]>(initial.comics);
   const [loading, setLoading] = useState<boolean>(false);
-  const [useOrFiltering, setUseOrFiltering] = useState(false);
-  const [user, setUser] = useState<null | { id: string; name: string }>(null);
-  const [tableSortConfig, setTableSortConfig] = useState<Record<string, SortConfig>>({});
-  const [mobileTableSortConfig, setMobileTableSortConfig] = useState<Record<string, SortConfig>>({});
-  const [desktopTableSortConfig, setDesktopTableSortConfig] = useState<Record<string, SortConfig>>({});
+  const [useOrFiltering, setUseOrFiltering] = useState(initial.useOrFiltering);
+  const [tableSortConfig, setTableSortConfig] = useState<Record<string, SortConfig>>(initial.tableSortConfig);
+  const [mobileTableSortConfig, setMobileTableSortConfig] = useState(initial.mobileTableSortConfig);
+  const [desktopTableSortConfig, setDesktopTableSortConfig] = useState(initial.desktopTableSortConfig);
   const [selectedKeys, setSelectedKeys] = useState<Set<string>>(new Set());
   const [handleBatchEdit, setHandleBatchEdit] = useState<(() => void) | null>(null);
-  const [settings, setSettings] = useState<AppSettings>(getDefaultSettings());
+  const [settings, setSettings] = useState<AppSettings>(initial.settings);
+
+  // The keys stay in the same order as in restoreDocument, because the two are compared as JSON.
+  const document = useMemo<CollectionDocument>(
+    () => ({
+      fileName,
+      columns,
+      mobileColumns,
+      desktopColumns,
+      useOrFiltering,
+      tableSortConfig,
+      mobileTableSortConfig,
+      desktopTableSortConfig,
+      settings,
+      comics: jsonData,
+    }),
+    [
+      fileName,
+      columns,
+      mobileColumns,
+      desktopColumns,
+      useOrFiltering,
+      tableSortConfig,
+      mobileTableSortConfig,
+      desktopTableSortConfig,
+      settings,
+      jsonData,
+    ]
+  );
+
+  const show = useCallback((next: CollectionDocument) => {
+    setFileName(next.fileName);
+    setColumns(next.columns);
+    setMobileColumns(next.mobileColumns);
+    setDesktopColumns(next.desktopColumns);
+    setUseOrFiltering(next.useOrFiltering);
+    setTableSortConfig(next.tableSortConfig);
+    setMobileTableSortConfig(next.mobileTableSortConfig);
+    setDesktopTableSortConfig(next.desktopTableSortConfig);
+    setSettings(next.settings);
+    setJsonData(next.comics);
+    setSelectedKeys(new Set());
+  }, []);
+
+  const { saveState, saveNow } = useCollectionSync({ opened, document, show, onSignedOut });
 
   return (
     <AppContext.Provider
@@ -65,9 +93,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         setJsonData,
         setLoading,
         setUseOrFiltering,
-        setUser,
         useOrFiltering,
-        user,
         tableSortConfig,
         setTableSortConfig,
         mobileTableSortConfig,
@@ -85,7 +111,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         desktopColumns,
         setDesktopColumns,
         isMobileView,
-        setIsMobileView,
+        saveState,
+        saveNow,
       }}
     >
       {children}

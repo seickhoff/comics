@@ -1,8 +1,16 @@
 import { Container, Row, Col, Card } from "react-bootstrap";
 import { useNavigate } from "react-router-dom";
 import { useAppContext } from "../hooks/useAppContext";
-import { ComicBook } from "../interfaces/ComicBook";
 import { HEATMAP_CONFIG } from "../config/constants";
+import {
+  calculateHeatmapData,
+  getBusiestMonth,
+  getBusiestYear,
+  getMaxCount,
+  heatColor,
+  yearsCovered,
+} from "../comics/domain/heatmap";
+import { MONTHS } from "../comics/domain/months";
 import { EmptyState } from "../components/EmptyState";
 
 export function Heatmap() {
@@ -11,12 +19,9 @@ export function Heatmap() {
 
   const heatmapData = calculateHeatmapData(jsonData);
 
-  // Get continuous range of years from min to max (don't skip years)
-  const dataYears = Array.from(heatmapData.keys()).sort((a, b) => a - b);
-  const minYear = dataYears.length > 0 ? dataYears[0] : 0;
-  const maxYear = dataYears.length > 0 ? dataYears[dataYears.length - 1] : 0;
-  const years = minYear > 0 ? Array.from({ length: maxYear - minYear + 1 }, (_, i) => minYear + i) : [];
-  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const years = yearsCovered(heatmapData);
+  const months = MONTHS;
+  const maxCount = getMaxCount(heatmapData);
 
   // Handle click on heatmap cell to navigate to maintenance page with filters
   const handleCellClick = (year: number, month: number, count: number) => {
@@ -61,19 +66,8 @@ export function Heatmap() {
     navigate("/maintenance");
   };
 
-  // Calculate max count for color intensity
-  const maxCount = Math.max(...Array.from(heatmapData.values()).flatMap((monthData) => Array.from(monthData.values())));
-
-  // Get color based on count (0 = light, maxCount = dark)
-  const getColor = (count: number) => {
-    if (count === 0) return HEATMAP_CONFIG.COLORS.EMPTY;
-    const intensity = Math.min(count / maxCount, 1);
-    // Gradient from light to dark using settings
-    const lightness =
-      settings.heatmapColorLightnessMax -
-      intensity * (settings.heatmapColorLightnessMax - settings.heatmapColorLightnessMin);
-    return `hsl(${settings.heatmapColorHue}, ${settings.heatmapColorSaturation}, ${lightness}%)`;
-  };
+  const getColor = (count: number) =>
+    count === 0 ? HEATMAP_CONFIG.COLORS.EMPTY : heatColor(count / maxCount, settings);
 
   return (
     <Container className="mt-4">
@@ -338,9 +332,7 @@ export function Heatmap() {
                             width: HEATMAP_CONFIG.LEGEND.BOX_WIDTH_DESKTOP,
                             height: HEATMAP_CONFIG.LEGEND.BOX_HEIGHT,
                             backgroundColor:
-                              intensity === 0
-                                ? HEATMAP_CONFIG.COLORS.EMPTY
-                                : `hsl(${settings.heatmapColorHue}, ${settings.heatmapColorSaturation}, ${settings.heatmapColorLightnessMax - intensity * (settings.heatmapColorLightnessMax - settings.heatmapColorLightnessMin)}%)`,
+                              intensity === 0 ? HEATMAP_CONFIG.COLORS.EMPTY : heatColor(intensity, settings),
                             border: "1px solid #ddd",
                           }}
                         />
@@ -371,9 +363,7 @@ export function Heatmap() {
                               width: HEATMAP_CONFIG.LEGEND.BOX_WIDTH_MOBILE,
                               height: HEATMAP_CONFIG.LEGEND.BOX_HEIGHT,
                               backgroundColor:
-                                intensity === 0
-                                  ? HEATMAP_CONFIG.COLORS.EMPTY
-                                  : `hsl(${settings.heatmapColorHue}, ${settings.heatmapColorSaturation}, ${settings.heatmapColorLightnessMax - intensity * (settings.heatmapColorLightnessMax - settings.heatmapColorLightnessMin)}%)`,
+                                intensity === 0 ? HEATMAP_CONFIG.COLORS.EMPTY : heatColor(intensity, settings),
                               border: "1px solid #ddd",
                             }}
                           />
@@ -393,62 +383,4 @@ export function Heatmap() {
       )}
     </Container>
   );
-}
-
-function calculateHeatmapData(comics: ComicBook[]): Map<number, Map<number, number>> {
-  const heatmap = new Map<number, Map<number, number>>();
-
-  comics.forEach((comic) => {
-    const year = Number(comic.year);
-    const month = Number(comic.month);
-
-    if (!isNaN(year) && year > 0 && !isNaN(month) && month >= 1 && month <= 12) {
-      if (!heatmap.has(year)) {
-        heatmap.set(year, new Map());
-      }
-      const monthMap = heatmap.get(year)!;
-      monthMap.set(month, (monthMap.get(month) || 0) + 1);
-    }
-  });
-
-  return heatmap;
-}
-
-function getBusiestMonth(heatmapData: Map<number, Map<number, number>>): { month: string; count: number } | null {
-  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  let maxCount = 0;
-  let busiestYear = 0;
-  let busiestMonth = 0;
-
-  heatmapData.forEach((monthData, year) => {
-    monthData.forEach((count, month) => {
-      if (count > maxCount) {
-        maxCount = count;
-        busiestYear = year;
-        busiestMonth = month;
-      }
-    });
-  });
-
-  if (maxCount === 0) return null;
-  return { month: `${months[busiestMonth - 1]} ${busiestYear}`, count: maxCount };
-}
-
-function getBusiestYear(heatmapData: Map<number, Map<number, number>>): { year: number; count: number } | null {
-  let maxCount = 0;
-  let busiestYear = 0;
-
-  heatmapData.forEach((monthData, year) => {
-    let yearTotal = 0;
-    monthData.forEach((count) => {
-      yearTotal += count;
-    });
-    if (yearTotal > maxCount) {
-      maxCount = yearTotal;
-      busiestYear = year;
-    }
-  });
-
-  if (maxCount === 0) return null;
-  return { year: busiestYear, count: maxCount };
 }

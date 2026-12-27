@@ -1,99 +1,38 @@
 import { useState } from "react";
-import { useAppContext } from "../hooks/useAppContext";
+import { IMPORT, useCollectionImport } from "../collection/adapters/useCollectionImport";
 import { useToast } from "../context/ToastContext";
 import { Button, Alert, Spinner } from "react-bootstrap";
-import { loadCollectionData } from "../utils/collectionLoader";
-import { defaultColumns, defaultMobileColumns, defaultDesktopColumns } from "../config/columnDefaults";
 
 export function JsonFileUploader() {
-  const {
-    setJsonData,
-    setLoading,
-    setFileName,
-    setColumns,
-    setMobileColumns,
-    setDesktopColumns,
-    setFilters,
-    setUseOrFiltering,
-    setTableSortConfig,
-    setMobileTableSortConfig,
-    setDesktopTableSortConfig,
-    setSettings,
-  } = useAppContext();
+  const { importFile, mayReplace, startNew } = useCollectionImport();
   const { addToast } = useToast();
-  const [loading, setLocalLoading] = useState(false);
+  const [loading, setLoading] = useState(false);
 
-  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
+  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const input = event.target;
+    const file = input.files?.[0];
     if (!file) return;
 
     setLoading(true);
-    setLocalLoading(true);
-
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      try {
-        const rawData = JSON.parse(e.target?.result as string);
-
-        const result = loadCollectionData(
-          rawData,
-          {
-            setJsonData,
-            setFileName,
-            setColumns,
-            setMobileColumns,
-            setDesktopColumns,
-            setFilters,
-            setUseOrFiltering,
-            setTableSortConfig,
-            setMobileTableSortConfig,
-            setDesktopTableSortConfig,
-            setSettings,
-            defaultColumns,
-            defaultMobileColumns,
-            defaultDesktopColumns,
-          },
-          file.name
-        );
-
-        if (result.success) {
-          addToast({
-            title: "Success",
-            body: `Loaded ${result.count} comics from ${file.name}`,
-            bg: "success",
-          });
-        } else {
-          addToast({
-            title: "Error",
-            body: result.error || "Failed to load collection",
-            bg: "danger",
-          });
-        }
-      } catch (error) {
-        console.error(error);
-        addToast({
-          title: "Error",
-          body: "Error parsing JSON file. Please check the file format.",
-          bg: "danger",
-        });
-      } finally {
-        setLoading(false);
-        setLocalLoading(false);
+    try {
+      const outcome = importFile({ name: file.name, text: await file.text() });
+      if (outcome.result === IMPORT.imported) {
+        addToast({ title: "Success", body: `Loaded ${outcome.count} comics from ${file.name}`, bg: "success" });
+      } else if (outcome.result === IMPORT.failed) {
+        addToast({ title: "Error", body: outcome.message, bg: "danger" });
       }
-    };
-    reader.readAsText(file);
-  };
-
-  const handleStartNew = () => {
-    setJsonData([]);
-    setFileName("new-collection.json");
+    } finally {
+      setLoading(false);
+      // So that choosing the same file again still counts as a change
+      input.value = "";
+    }
   };
 
   return (
     <div>
       <Alert variant="light" className="mb-3 small border">
-        Load an existing collection or start a new one. Collections saved from this app will restore all your settings
-        (filters, sorting, columns). Legacy files with just comic data are also supported.
+        Your collection saves to your account automatically. Load a file to replace it, for example to restore a backup.
+        Files exported from this app also restore your settings; files with just comic data work too.
       </Alert>
       <div className="d-flex justify-content-center gap-2 mb-3">
         <Button variant="outline-secondary" size="lg" disabled={loading}>
@@ -103,7 +42,7 @@ export function JsonFileUploader() {
         </Button>
         <input type="file" id="file-upload" accept=".json" onChange={handleFileChange} hidden disabled={loading} />
 
-        <Button variant="outline-secondary" size="lg" onClick={handleStartNew} disabled={loading}>
+        <Button variant="outline-secondary" size="lg" onClick={() => mayReplace() && startNew()} disabled={loading}>
           New
         </Button>
       </div>

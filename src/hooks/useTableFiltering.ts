@@ -32,12 +32,5 @@ export function useTableFiltering({ data, filters, useOrFiltering }: UseTableFil
     return useOrFiltering ? checks.some(Boolean) : checks.every(Boolean);
   });
 
-  console.log("Filtering:", {
-    totalItems: data.length,
-    filteredItems: filteredData.length,
-    activeFilters: columnsWithFilters,
-    useOrFiltering,
-  });
-
   return { filteredData };
 }

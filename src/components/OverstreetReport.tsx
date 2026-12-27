@@ -1,7 +1,8 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Button } from "react-bootstrap";
 import { ChevronLeft, ChevronRight } from "react-bootstrap-icons";
 import { ComicBook } from "../interfaces/ComicBook";
+import { useIsMobile } from "../hooks/useIsMobile";
 import { AppSettings } from "../context/AppContext";
 import { normalizeTitle, parseNumber } from "../utils/comicSorting";
 import { OVERSTREET_CONFIG } from "../config/constants";
@@ -240,17 +241,7 @@ function buildIssueLines(issues: ComicBook[]): { label: string; value: string }[
 export default function OverstreetReport({ comics, settings }: OverstreetProps) {
   const groups = groupByTitlePublisherVolume(comics);
   const [currentPage, setCurrentPage] = useState(0);
-  const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
-
-  // Detect screen size changes
-  useEffect(() => {
-    const handleResize = () => {
-      setIsMobile(window.innerWidth < 768);
-    };
-
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
+  const isMobile = useIsMobile();
 
   // Build all entries (title groups with their issue lines)
   const LINES_PER_PAGE = settings.overstreetLinesPerPage;

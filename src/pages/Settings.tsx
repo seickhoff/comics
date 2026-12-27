@@ -48,7 +48,7 @@ export function Settings() {
 
       {!fileName && (
         <div className="alert alert-info mb-3" style={{ fontSize: "0.875rem" }}>
-          Settings are saved with your collection file. Load or create a collection to persist changes.
+          Settings are saved with your collection. Load or create a collection to keep changes.
         </div>
       )}
 

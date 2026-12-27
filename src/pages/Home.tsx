@@ -56,8 +56,8 @@ export function Home() {
           icon: <FileEarmarkArrowDown className="me-2" size={16} />,
           text: (
             <>
-              <strong>Save Your Work:</strong> Download your collection as JSON from the{" "}
-              <Badge bg="secondary">File</Badge> page (includes sort and filter preferences)
+              <strong>Saved for You:</strong> Changes save to your account as you make them. Export a backup copy from
+              the <Badge bg="secondary">File</Badge> page
             </>
           ),
         },

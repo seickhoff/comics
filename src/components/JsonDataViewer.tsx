@@ -1,45 +1,15 @@
 import { useState } from "react";
 import { useAppContext } from "../hooks/useAppContext";
+import { useCollectionExport } from "../collection/adapters/useCollectionExport";
 import { Button, Collapse, Badge } from "react-bootstrap";
-import { normalizeComicBook } from "../utils/normalizeComicBook";
-import { ExportFormat } from "../interfaces/ExportFormat";
 
 export function JsonDataViewer() {
-  const {
-    jsonData,
-    fileName,
-    columns,
-    mobileColumns,
-    desktopColumns,
-    filters,
-    useOrFiltering,
-    tableSortConfig,
-    mobileTableSortConfig,
-    desktopTableSortConfig,
-    settings,
-  } = useAppContext();
+  const { jsonData, fileName } = useAppContext();
+  const { toJson } = useCollectionExport();
   const [isOpen, setIsOpen] = useState(false);
 
   if (!fileName) return null;
 
-  // Create the export format structure to show what will be saved
-  const exportData: ExportFormat = {
-    appName: "Comic Book Collection Manager",
-    version: "2.0",
-    exportDate: new Date().toISOString(),
-    columns,
-    mobileColumns,
-    desktopColumns,
-    filters,
-    useOrFiltering,
-    tableSortConfig,
-    mobileTableSortConfig,
-    desktopTableSortConfig,
-    settings,
-    comics: jsonData.map(normalizeComicBook),
-  };
-
-  const jsonString = JSON.stringify(exportData, null, 2);
   const comicCount = jsonData.length;
 
   return (
@@ -70,7 +40,7 @@ export function JsonDataViewer() {
               border: "1px solid #dee2e6",
             }}
           >
-            <code>{jsonString}</code>
+            <code>{isOpen && toJson()}</code>
           </pre>
         </div>
       </Collapse>

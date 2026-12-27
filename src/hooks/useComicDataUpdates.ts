@@ -38,11 +38,7 @@ export function useComicDataUpdates({
   setSelectedComic,
   setIsBatchMode,
 }: UseComicDataUpdatesProps) {
-  const handleSave = (
-    updatedComic: ComicBook,
-    _isLastInBulk: boolean = false, // eslint-disable-line @typescript-eslint/no-unused-vars
-    appendComments: boolean = false
-  ) => {
+  const handleSave = (updatedComic: ComicBook, _isLastInBulk: boolean = false, appendComments: boolean = false) => {
     if (isBatchMode && selectedKeys.size > 0) {
       // Batch update: apply changes to all selected comics
       const updateFunction = (prev: ComicBook[]) =>

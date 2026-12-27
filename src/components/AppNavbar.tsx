@@ -1,6 +1,8 @@
 import React from "react";
 import { Navbar, Nav, NavDropdown, Container } from "react-bootstrap";
 import { Link, useLocation } from "react-router-dom";
+import { useAppContext } from "../hooks/useAppContext";
+import { useMember } from "../account/adapters/memberContext";
 
 interface NavRoute {
   path?: string;
@@ -18,7 +20,11 @@ const navRoutes: NavRoute[] = [
   { path: "/settings", label: "Settings" },
 ];
 
+const SAVE_LABELS = { saved: "Saved", saving: "Saving…", unsaved: "Not saved yet. Retrying…" };
+
 export function AppNavbar() {
+  const { saveState } = useAppContext();
+  const member = useMember();
   const location = useLocation();
   const [expanded, setExpanded] = React.useState(false);
 
@@ -104,6 +110,12 @@ export function AppNavbar() {
         <Navbar.Toggle aria-controls="basic-navbar-nav" />
         <Navbar.Collapse id="basic-navbar-nav">
           <Nav className="me-auto">{renderNavItems(navRoutes)}</Nav>
+          <Nav className="align-items-lg-center">
+            <Navbar.Text className="small me-lg-3" role="status">
+              {SAVE_LABELS[saveState]}
+            </Navbar.Text>
+            {renderNavItems([{ path: "/account", label: member.name }])}
+          </Nav>
         </Navbar.Collapse>
       </Container>
     </Navbar>

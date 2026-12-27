@@ -1,15 +1,16 @@
 import { ComicBook, ColumnConfig, ColumnKey } from "../interfaces/ComicBook";
-import { AppSettings, SortConfig } from "../context/AppContext";
+import { AppSettings, SortConfig } from "../interfaces/Settings";
 import { normalizeComicBook } from "./normalizeComicBook";
 import { sortComics } from "./comicSorting";
 import { isExportFormat } from "./exportFormat";
+import { getDefaultSettings } from "../config/defaultSettings";
 
 /**
  * Merges saved column configuration with current default columns
  * Ensures new columns added to the app are included in loaded collections
  * Maintains the order from defaultColumns for consistency
  */
-function mergeColumns(savedColumns: ColumnConfig[], defaultColumns: ColumnConfig[]): ColumnConfig[] {
+export function mergeColumns(savedColumns: ColumnConfig[], defaultColumns: ColumnConfig[]): ColumnConfig[] {
   const savedMap = new Map(savedColumns.map((col) => [col.key, col]));
 
   // Use default column order, but preserve visibility settings from saved config
@@ -86,7 +87,7 @@ export function loadCollectionData(
         setters.setDesktopTableSortConfig(rawData.desktopTableSortConfig);
       }
       if (rawData.settings && setters.setSettings) {
-        setters.setSettings(rawData.settings);
+        setters.setSettings({ ...getDefaultSettings(), ...rawData.settings });
       }
 
       // Set filename if provided
@@ -97,7 +98,11 @@ export function loadCollectionData(
       return { success: true, count: sorted.length };
     } else {
       // Legacy format: just an array of comics
-      const normalized = Array.isArray(rawData) ? rawData.map(normalizeComicBook) : [];
+      // Anything else would load as an empty collection and be saved over the real one
+      if (!Array.isArray(rawData)) {
+        return { success: false, count: 0, error: "That JSON is not a comic collection." };
+      }
+      const normalized = rawData.map(normalizeComicBook);
       const sorted = sortComics(normalized);
       setters.setJsonData(sorted);
 

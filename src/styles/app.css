@@ -57,6 +57,28 @@
     display: none !important;
   }
 
+  /* Let the phone layout flow onto pages, on white */
+  html,
+  body,
+  .ios.app-frame,
+  .ios .screen-content,
+  .ios .paper {
+    position: static !important;
+    display: block !important;
+    height: auto !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    background: #fff !important;
+    color: #000 !important;
+    box-shadow: none !important;
+  }
+
+  body::before,
+  .ios .screen-bar,
+  .ios.toasts {
+    display: none !important;
+  }
+
   /* Remove page margins and padding */
   body {
     margin: 0;

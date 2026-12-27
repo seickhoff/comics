@@ -56,7 +56,7 @@ export function useTableSelection({
       const allMatch = selectedComics.every((c) => {
         const value = c[field];
         if (Array.isArray(firstValue) && Array.isArray(value)) {
-          return JSON.stringify(firstValue.sort()) === JSON.stringify(value.sort());
+          return JSON.stringify([...firstValue].sort()) === JSON.stringify([...value].sort());
         }
         return String(value) === String(firstValue);
       });

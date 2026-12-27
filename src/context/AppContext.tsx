@@ -1,45 +1,16 @@
 import { createContext, Dispatch, SetStateAction } from "react";
-import { ColumnConfig, ColumnKey, ComicBook, GradeCode } from "../interfaces/ComicBook";
+import type { SaveState } from "../collection/application/collectionSync";
+import { ColumnConfig, ColumnKey, ComicBook } from "../interfaces/ComicBook";
+import type { AppSettings, SortConfig } from "../interfaces/Settings";
 
-// Type for User
-export type User = { id: string; name: string } | null;
-
-// Type for sort direction
-export type SortDirection = "asc" | "desc";
-
-// Type for a sort configuration for a single table
-export type SortConfig = {
-  key: keyof ComicBook;
-  direction: SortDirection;
-}[];
-
-// Type for application settings (editable constants)
-export type AppSettings = {
-  defaultFilename: string;
-  defaultQuantity: number;
-  defaultCondition: GradeCode;
-  defaultVolume: string;
-  toastDuration: number;
-  maxTitleLength: number;
-  maxCommentLength: number;
-  minYear: number;
-  maxYear: number;
-  minIssue: number;
-  overstreetMaxCharsDesktop: number;
-  overstreetMaxCharsMobile: number;
-  overstreetLinesPerPage: number;
-  summaryMaxListHeight: string;
-  heatmapColorHue: number;
-  heatmapColorSaturation: string;
-  heatmapColorLightnessMin: number;
-  heatmapColorLightnessMax: number;
-  heatmapCellSize: number;
-};
+export type { AppSettings, SortConfig, SortDirection } from "../interfaces/Settings";
 
 // Type for the state
 export type AppState = {
-  user: User;
-  setUser: (user: User) => void;
+  // Whether the collection has reached the member's account
+  saveState: SaveState;
+  /** Saves right away. Answers whether everything reached the server. */
+  saveNow: () => Promise<boolean>;
 
   loading: boolean;
   setLoading: (loading: boolean) => void;
@@ -56,7 +27,6 @@ export type AppState = {
   desktopColumns: ColumnConfig[];
   setDesktopColumns: Dispatch<SetStateAction<ColumnConfig[]>>;
   isMobileView: boolean;
-  setIsMobileView: (value: boolean) => void;
 
   filters: Record<ColumnKey, string>;
   setFilters: Dispatch<SetStateAction<Record<ColumnKey, string>>>;
@@ -67,8 +37,8 @@ export type AppState = {
   isConfigOpen: boolean;
   setIsConfigOpen: (value: boolean) => void;
 
-  fileName: string | null;
-  setFileName: (value: string | null) => void;
+  fileName: string;
+  setFileName: (value: string) => void;
 
   // --- NEW: sorting configuration per table ---
   tableSortConfig: Record<string, SortConfig>; // keyed by table ID

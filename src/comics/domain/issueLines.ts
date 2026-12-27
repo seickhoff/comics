@@ -1,6 +1,6 @@
 import type { ComicBook } from "../../interfaces/ComicBook";
 import { shortDate } from "./comicFormat";
-import { shortVersionLabel } from "./version";
+import { isVariant, shortVersionLabel } from "./version";
 
 /** One priced line of the Overstreet report: "1-3, 5" and what each is worth. */
 export interface IssueLine {
@@ -19,22 +19,21 @@ interface Run {
   readonly last: MarkedComic;
 }
 
-/** Issues that share a line because they share a value and a mark. */
+/** Runs that share a line; any one of their comics speaks for the rest. */
 interface PricedRuns {
   readonly labels: readonly string[];
-  readonly value: string;
-  readonly mark: string;
+  readonly sample: MarkedComic;
 }
 
 const LAST = -1;
 const NO_NUMBER = "No Number";
 
-/** A series' main run, then its annuals and other types, with neighbors of the same value joined together. */
+/** A series' main run, then its annuals and other types, with neighbors of the same value and condition joined. */
 export function issueLines(issues: readonly ComicBook[]): IssueLine[] {
   return byType(issues).flatMap(([type, comics]) =>
-    pricedLines(comics).map(({ labels, value, mark }) => ({
-      label: [type, labels.join(", "), mark].filter(Boolean).join(" "),
-      value,
+    pricedLines(comics).map(({ labels, sample }) => ({
+      label: [type, labels.join(", "), sample.mark].filter(Boolean).join(" "),
+      value: sample.comic.value,
     }))
   );
 }
@@ -58,12 +57,15 @@ function pricedLines(comics: readonly ComicBook[]): PricedRuns[] {
   const marked = markLookalikes(withoutRepeats(comics));
   const numbered = marked.filter(isNumbered).sort(byNumberThenDate);
   const others = marked.filter((copy) => !isNumbered(copy)).sort((a, b) => a.comic.issue.localeCompare(b.comic.issue));
-  return [...joinRuns(findRuns(numbered)), ...others.map((copy) => pricedRun({ first: copy, last: copy }))];
+  return [
+    ...explainSplits(joinRuns(findRuns(numbered))),
+    ...others.map((copy) => pricedRun({ first: copy, last: copy })),
+  ];
 }
 
 function withoutRepeats(comics: readonly ComicBook[]): ComicBook[] {
   const repeats = groupBy(comics, (comic) =>
-    JSON.stringify([comic.issue, comic.value, shortVersionLabel(comic), shortDate(comic)])
+    JSON.stringify([comic.issue, comic.value, comic.condition, shortVersionLabel(comic), shortDate(comic)])
   );
   return repeats.map(([, [first]]) => first);
 }
@@ -106,21 +108,44 @@ function findRuns(copies: readonly MarkedComic[]): Run[] {
 
 function continues(previous: MarkedComic, next: MarkedComic): boolean {
   const isNext = Number(previous.comic.issue) + 1 === Number(next.comic.issue);
-  return isNext && previous.comic.value === next.comic.value && previous.mark === next.mark;
+  return isNext && canShareLine(previous, next);
+}
+
+/** Variants are issues in their own right, so they never share a line. */
+function canShareLine(a: MarkedComic, b: MarkedComic): boolean {
+  if (isVariant(a.comic) || isVariant(b.comic)) return false;
+  return a.mark === b.mark && a.comic.value === b.comic.value && a.comic.condition === b.comic.condition;
 }
 
 function joinRuns(runs: readonly Run[]): PricedRuns[] {
   return runs.map(pricedRun).reduce<PricedRuns[]>((joined, next) => {
     const line = joined.at(LAST);
-    if (line?.value !== next.value || line.mark !== next.mark) return [...joined, next];
+    if (!line || !canShareLine(line.sample, next.sample)) return [...joined, next];
     return [...joined.slice(0, LAST), { ...line, labels: [...line.labels, ...next.labels] }];
   }, []);
+}
+
+/** Neighboring lines that differ only in condition say which condition they are. */
+function explainSplits(lines: readonly PricedRuns[]): PricedRuns[] {
+  return lines.map((line, index) => {
+    const neighbors = [lines[index - 1], lines[index + 1]].filter(Boolean);
+    const isSplit = neighbors.some(({ sample }) => differOnlyInCondition(sample, line.sample));
+    return isSplit ? { ...line, sample: withCondition(line.sample) } : line;
+  });
+}
+
+function differOnlyInCondition(a: MarkedComic, b: MarkedComic): boolean {
+  return a.mark === b.mark && a.comic.value === b.comic.value && a.comic.condition !== b.comic.condition;
+}
+
+function withCondition({ comic, mark }: MarkedComic): MarkedComic {
+  return { comic, mark: [mark, comic.condition].filter(Boolean).join(" ") };
 }
 
 function pricedRun({ first, last }: Run): PricedRuns {
   const isSingle = first.comic.issue === last.comic.issue;
   const label = isSingle ? issueText(first.comic) : `${issueText(first.comic)}-${issueText(last.comic)}`;
-  return { labels: [label], value: first.comic.value, mark: first.mark };
+  return { labels: [label], sample: first };
 }
 
 /** An unnumbered annual is simply "Annual". */

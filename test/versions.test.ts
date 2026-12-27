@@ -83,6 +83,28 @@ describe("the Overstreet report's lines", () => {
     const labels = issueLines([issue("1"), issue("1", { condition: "FN", value: "1.00" })]).map(({ label }) => label);
     expect(labels).toEqual(["1 NM", "1 FN"]);
   });
+  it("never groups reprints or cover price variants, even with their own kind", () => {
+    const reprints = ["1", "2"].map((number) => issue(number, { printing: "Reprint" }));
+    const priced = ["3", "4"].map((number) => issue(number, { coverPrice: "0.35" }));
+    const labels = issueLines([...reprints, ...priced, issue("5"), issue("6")]).map(({ label }) => label);
+    expect(labels).toEqual(["1 Reprint", "2 Reprint", "3 35¢", "4 35¢", "5-6"]);
+  });
+  it("still groups first printings", () =>
+    expect(issueLines(["1", "2"].map((number) => issue(number, { printing: "1st" })))).toHaveLength(1));
+  it("groups only issues of the same condition", () => {
+    const fine = { condition: "FN" };
+    const labels = issueLines([issue("1"), issue("2", fine), issue("3", fine), issue("4")]).map(({ label }) => label);
+    expect(labels).toEqual(["1 NM", "2-3 FN", "4 NM"]);
+  });
+  it("leaves the condition out when the value already sets lines apart", () => {
+    const labels = issueLines([issue("1"), issue("2", { condition: "FN", value: "1.00" })]).map(({ label }) => label);
+    expect(labels).toEqual(["1", "2"]);
+  });
+  it("lists copies in different conditions separately, even at one value", () =>
+    expect(issueLines([issue("1"), issue("1", { condition: "FN" })]).map(({ label }) => label)).toEqual([
+      "1 NM",
+      "1 FN",
+    ]));
   it("lists a repeated copy once, and unnumbered issues last", () =>
     expect(issueLines([issue("Annual"), issue("1"), issue("1")]).map(({ label }) => label)).toEqual(["1", "Annual"]));
   it("names an issue without a number", () => expect(issueLines([issue("")])[0].label).toBe("No Number"));

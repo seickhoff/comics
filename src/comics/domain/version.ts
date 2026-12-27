@@ -7,6 +7,8 @@ export const DISTRIBUTIONS = ["Newsstand", "Direct", "Whitman", "Other"] as cons
 export const REPRINT = "Reprint";
 export const PRINTINGS = [...["1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th", "9th", "10th"], REPRINT] as const;
 
+const FIRST_PRINTING = PRINTINGS[0];
+
 export const DEFAULT_CURRENCY = "USD";
 
 interface CurrencyStyle {
@@ -50,6 +52,12 @@ export function versionLabel(version: Version): string {
 /** The same for a narrow report: "Newsstand 35¢ 2nd ptg". */
 export function shortVersionLabel(version: Version): string {
   return describeVersion(version, { separator: " ", printing: "ptg" });
+}
+
+/** A reprint, or a copy noted for its cover price. */
+export function isVariant({ printing, coverPrice }: Version): boolean {
+  const isReprint = !!printing && printing !== FIRST_PRINTING;
+  return isReprint || !!coverPrice;
 }
 
 interface Wording {

@@ -13,7 +13,7 @@ interface Tab {
 }
 
 const LEADING: Tab[] = [
-  { to: ROUTE.comics, label: "Comics", Icon: Books },
+  { to: ROUTE.comics, label: "Comics", Icon: Books, covers: [ROUTE.overstreet] },
   { to: ROUTE.summary, label: "Summary", Icon: ChartBar },
 ];
 const TRAILING: Tab[] = [
@@ -22,16 +22,7 @@ const TRAILING: Tab[] = [
     to: ROUTE.more,
     label: "More",
     Icon: DotsThreeCircle,
-    covers: [
-      ROUTE.import,
-      ROUTE.export,
-      ROUTE.preview,
-      ROUTE.overstreet,
-      ROUTE.settings,
-      ROUTE.help,
-      ROUTE.account,
-      ROUTE.people,
-    ],
+    covers: [ROUTE.import, ROUTE.export, ROUTE.preview, ROUTE.settings, ROUTE.help, ROUTE.account, ROUTE.people],
   },
 ];
 

@@ -13,5 +13,6 @@ export const ROUTE = {
   people: "/people",
 } as const;
 
+export const BACK_TO_COMICS = { to: ROUTE.comics, label: "Comics" };
 export const BACK_TO_MORE = { to: ROUTE.more, label: "More" };
 export const BACK_TO_SUMMARY = { to: ROUTE.summary, label: "Summary" };

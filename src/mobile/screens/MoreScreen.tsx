@@ -3,7 +3,6 @@ import {
   DownloadSimple,
   Export,
   GearSix,
-  Newspaper,
   Question,
   UserCircle,
   UsersThree,
@@ -36,9 +35,6 @@ export function MoreScreen() {
         <LinkRow to={ROUTE.import} icon={<DownloadSimple size={size} />} label="Import" />
         <LinkRow to={ROUTE.export} icon={<Export size={size} />} label="Export" />
         <LinkRow to={ROUTE.preview} icon={<BracketsCurly size={size} />} label="Preview Data" />
-      </Group>
-      <Group title="Reports">
-        <LinkRow to={ROUTE.overstreet} icon={<Newspaper size={size} />} label="Overstreet Report" />
       </Group>
       <Group title="App">
         <LinkRow to={ROUTE.settings} icon={<GearSix size={size} />} label="Settings" />

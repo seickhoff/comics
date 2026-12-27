@@ -1,9 +1,11 @@
-import { ArrowsDownUp, FunnelSimple, MagnifyingGlass, X, XCircle } from "@phosphor-icons/react";
+import { ArrowsDownUp, FunnelSimple, MagnifyingGlass, Newspaper, X, XCircle } from "@phosphor-icons/react";
+import { Link } from "react-router-dom";
 import { COMICS, describeCount, formatDollars, spokenTitle, totalDollars } from "../../comics/domain/comicFormat";
 import { describeFilter, NO_FILTERS } from "../../comics/domain/filters";
 import { useAppContext } from "../../hooks/useAppContext";
 import type { ColumnKey } from "../../interfaces/ComicBook";
 import { KEY } from "../keys.constants";
+import { ROUTE } from "../routes.constants";
 import { ICON_SIZE } from "../sizes.constants";
 import type { ComicList } from "./useComicList";
 
@@ -16,6 +18,9 @@ interface ListActionsProps {
 export function ListActions({ list, onFilter, onSort }: ListActionsProps) {
   return (
     <>
+      <Link to={ROUTE.overstreet} className="icon-tile" aria-label="Overstreet report">
+        <Newspaper size={ICON_SIZE.button} weight="bold" />
+      </Link>
       <button
         type="button"
         className="icon-tile"

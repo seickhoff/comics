@@ -86,7 +86,7 @@ function describeCopy(comic: ComicBook): Omit<RankedItem, "value"> {
   return {
     comic,
     label: spokenTitle(title),
-    labelEnd: issueLabel({ issue }),
+    labelEnd: issueLabel(comic),
     detail: [publisherLine(comic), versionLabel(comic)].filter(Boolean).join(" · "),
     filters: exactFilters({ title, publisher, volume, issue }),
   };

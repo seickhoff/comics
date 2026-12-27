@@ -1,5 +1,7 @@
 import type { ComicBook } from "../../interfaces/ComicBook";
-import { MONTHS } from "./months";
+import { isMonthNumber, MONTHS } from "./months";
+
+const YEAR_DIGITS = 2;
 
 const DOLLARS = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
 
@@ -24,9 +26,9 @@ export function spokenTitle(title: string): string {
   return title.replace(FILED_UNDER_NEXT_WORD, "The $1");
 }
 
-/** "#12", or nothing for a comic without a number. */
-export function issueLabel({ issue }: Pick<ComicBook, "issue">): string {
-  return issue ? `#${issue}` : "";
+/** "#12" in a series' main run, or "Annual #1" outside it. */
+export function issueLabel({ type, issue }: Pick<ComicBook, "type" | "issue">): string {
+  return [type, issue && `#${issue}`].filter(Boolean).join(" ");
 }
 
 /** "Marvel, v1" */
@@ -37,6 +39,12 @@ export function publisherLine(comic: Pick<ComicBook, "publisher" | "volume">): s
 /** "Mar 1963" */
 export function comicDate(comic: Pick<ComicBook, "month" | "year">): string {
   return [MONTHS[Number(comic.month) - 1], comic.year].filter(Boolean).join(" ");
+}
+
+/** "3/63", or just "1963" when the month is unknown. */
+export function shortDate({ month, year }: Pick<ComicBook, "month" | "year">): string {
+  const monthNumber = Number(month);
+  return year && isMonthNumber(monthNumber) ? `${monthNumber}/${year.slice(-YEAR_DIGITS)}` : year;
 }
 
 export interface CountedNoun {

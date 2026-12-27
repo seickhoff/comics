@@ -49,6 +49,7 @@ A web app for organizing a comic book collection, with a desktop layout and an i
   - Click any cell to filter by specific month/year
   - Identify gaps and collection patterns at a glance
 - **Overstreet Report**: Professional valuation report grouped by Title → Publisher → Volume
+  - Annuals and other types follow the main run, and look-alike issues show their date or condition
   - Export to PDF via browser print functionality
   - Two-column format optimized for letter-sized paper
 

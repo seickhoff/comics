@@ -4,6 +4,7 @@ import { issueLines } from "../src/comics/domain/issueLines";
 import { indexComics, searchComics } from "../src/comics/domain/search";
 import { applySplit, canSplit, splitOffCopy } from "../src/comics/domain/splitting";
 import { coverPriceLabel, versionLabel } from "../src/comics/domain/version";
+import { sortComics } from "../src/utils/comicSorting";
 import { normalizeComicBook } from "../src/utils/normalizeComicBook";
 import { comic } from "./support/fakes";
 
@@ -67,7 +68,31 @@ describe("the Overstreet report's lines", () => {
       "1 Newsstand 35¢",
       "2",
     ]));
+  it("puts annuals after the main run", () => {
+    const annual = (number: string) => issue(number, { type: "Annual" });
+    const comics = [annual("2"), issue("2"), annual("1"), issue("1"), annual("")];
+    expect(issueLines(comics).map(({ label }) => label)).toEqual(["1-2", "Annual 1-2", "Annual"]);
+  });
+  it("dates issues that would look the same, the oldest first", () => {
+    const later = issue("1", { year: "1979", month: "12" });
+    const first = issue("1", { year: "1977", month: "07", value: "20.00" });
+    const labels = issueLines([later, first, issue("2")]).map(({ label }) => label);
+    expect(labels).toEqual(["1 (7/77)", "1 (12/79)", "2"]);
+  });
+  it("tells copies of one date apart by condition", () => {
+    const labels = issueLines([issue("1"), issue("1", { condition: "FN", value: "1.00" })]).map(({ label }) => label);
+    expect(labels).toEqual(["1 NM", "1 FN"]);
+  });
   it("lists a repeated copy once, and unnumbered issues last", () =>
     expect(issueLines([issue("Annual"), issue("1"), issue("1")]).map(({ label }) => label)).toEqual(["1", "Annual"]));
   it("names an issue without a number", () => expect(issueLines([issue("")])[0].label).toBe("No Number"));
+});
+
+it("sorts annuals after the main run in the list too", () => {
+  const comics = [comic({ issue: "1", type: "Annual" }), comic({ issue: "10" }), comic({ issue: "2" })];
+  expect(sortComics(comics).map(({ type, issue }) => [type, issue])).toEqual([
+    [undefined, "2"],
+    [undefined, "10"],
+    ["Annual", "1"],
+  ]);
 });

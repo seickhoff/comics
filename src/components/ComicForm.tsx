@@ -198,7 +198,7 @@ export function ComicForm({
             list="type-options"
             value={comic.type || ""}
             onChange={(e) => handleChange("type", e.target.value)}
-            placeholder={isBatchMode ? "Type" : ""}
+            placeholder={isBatchMode ? "Type" : "Annual"}
           />
           <datalist id="type-options">
             {typeOptions.map((opt) => (

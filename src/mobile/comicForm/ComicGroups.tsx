@@ -41,7 +41,7 @@ export function ComicGroup({ form }: GroupProps) {
     <Group title="Comic">
       <ComicField form={form} field="title" label="Title" {...NAMES} />
       <ComicField form={form} field="publisher" label="Publisher" {...NAMES} />
-      <ComicField form={form} field="type" label="Type" {...NAMES} />
+      <ComicField form={form} field="type" label="Type" {...NAMES} placeholder={form.emptyHint ?? "Annual, TPB…"} />
     </Group>
   );
 }

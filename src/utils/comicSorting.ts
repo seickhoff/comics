@@ -20,7 +20,7 @@ export function normalizeTitle(title: string): string {
 }
 
 /**
- * Sort comics by title (normalized), volume, and issue
+ * Sort comics by title (normalized), volume, type (the main run first, then annuals and others), and issue
  */
 export function sortComics(data: ComicBook[]): ComicBook[] {
   return [...data].sort((a, b) => {
@@ -38,7 +38,11 @@ export function sortComics(data: ComicBook[]): ComicBook[] {
       if (v !== 0) return v;
     }
 
-    // 3. Issue
+    // 3. Type
+    const type = (a.type ?? "").localeCompare(b.type ?? "");
+    if (type !== 0) return type;
+
+    // 4. Issue
     const ai = parseNumber(a.issue);
     const bi = parseNumber(b.issue);
     if (ai !== null && bi !== null) {

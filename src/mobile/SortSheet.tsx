@@ -23,7 +23,7 @@ export function SortSheet({ sortConfig, toggleSort, reset, onClose }: SortSheetP
       closeLabel="Done"
       action={isSorted ? { label: "Reset", run: reset } : undefined}
     >
-      <Group note="Tap once for ascending, twice for descending, and again to turn off. The numbers show which field is sorted first. With none chosen, comics go by title, volume and issue.">
+      <Group note="Tap once for ascending, twice for descending, and again to turn off. The numbers show which field is sorted first. With none chosen, comics go by title, volume, type and issue.">
         {mobileColumns.map(({ key, label }) => {
           const index = sortConfig.findIndex((sort) => sort.key === key);
           const isDescending = sortConfig[index]?.direction === SORT_DIRECTION.descending;

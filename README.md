@@ -1,8 +1,23 @@
 # Comic Book Collection Manager
 
-A web-based application for organizing and managing your comic book collection. Track your comics, generate valuation reports, and perform bulk operations with an intuitive interface.
+A web app for organizing a comic book collection, with a desktop layout and an iPhone layout that behaves like a native app. Everyone signs in with a passkey and has one private collection, saved automatically and shared between their devices.
 
 ## Features
+
+### Accounts and Saving
+
+- **Passkey sign-in**: Face ID or Touch ID, with no passwords
+- **Admins and members**: admins invite people, make other admins, and remove people. Each person has exactly one collection
+- **Automatic saving**: comics, columns, sorting and settings save to the account as you change them. Filters stay on the device
+- **Safe across devices**: a device with an out-of-date copy can't overwrite newer changes. It loads the newer copy and asks you to repeat your last change
+- **Offline edits**: changes made without a connection are kept on the device and saved when it reconnects
+
+### iPhone Layout
+
+- Five tabs: Comics, Summary, Add, Heatmap and More
+- Tap a comic to edit it, swipe left to delete, or tap Select to change several
+- Light, dark or automatic appearance
+- Runs full screen from the Home Screen: in Safari, tap Share, then **Add to Home Screen**
 
 ### Collection Management
 
@@ -42,7 +57,7 @@ A web-based application for organizing and managing your comic book collection. 
 - Export collections with timestamped filenames
 - Preview raw JSON data
 - Column visibility controls (mobile and desktop)
-- Sort preferences and filters automatically saved with your collection
+- Exported files include settings, sorting and filters
 - Configurable settings (cell sizes, colors, character limits)
 
 ## Tech Stack
@@ -51,36 +66,97 @@ A web-based application for organizing and managing your comic book collection. 
 - **React Router** for navigation
 - **Bootstrap 5** via react-bootstrap
 - **Vite** for fast development and builds
-- **ESLint** and **Prettier** for code quality
+- **Node 24, Express 5 and SQLite** for the API in `server/`
+- **SimpleWebAuthn** for passkeys
+- **Vitest** and Node's test runner, **ESLint** and **Prettier**
+- **Vercel** hosts the web app and **Railway** hosts the API
 
 ## Getting Started
 
-### Install Dependencies
+You need Node 24 (`nvm use` reads `.nvmrc`).
 
 ```bash
 npm install
-```
-
-### Development Server
-
-```bash
+npm install --prefix server
 npm run dev
 ```
 
-Visit http://localhost:5173 to view the app.
+This starts the web app on http://localhost:5181 and the API on port 8788. Both ports are fixed, because passkeys and invite links belong to the address. If a port is taken, `npm run dev` stops and says so.
 
-### Build for Production
+### Create Your Local Account
 
 ```bash
-npm run build
+npm run invite:admin --prefix server
 ```
 
-### Other Commands
+Open the link it prints and create a passkey. Local accounts and collections live in `server/.data/comics.db`, separate from the live site.
 
+### Settings
+
+The API needs no configuration locally. To change a value, copy `server/.env.example` to `server/.env`.
+
+| Variable             | Default                 | Purpose                                                                                                                     |
+| -------------------- | ----------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `PORT`               | `8788`                  | Port the API listens on. Railway sets its own                                                                               |
+| `DATA_DIR`           | `./.data`               | Folder that holds `comics.db`                                                                                               |
+| `APP_ORIGIN`         | `http://localhost:5181` | Address of the web app. Invite links start here and passkeys belong to its host. With `https`, the session cookie is Secure |
+| `ADMIN_INVITE_TOKEN` | none                    | Opens the first admin's invite on a new deployment. At least 32 characters, and ignored once an admin exists                |
+
+### Commands
+
+- `npm run dev` - Run the web app and the API
+- `npm test` - Run the web and API tests
+- `npm run typecheck` - Check types in both
 - `npm run lint` - Check code quality
 - `npm run fix` - Auto-fix linting issues
 - `npm run format` - Format code with Prettier
-- `npm run preview` - Preview production build
+- `npm run build` - Build the web app for production
+- `npm run preview` - Preview the production build (start the API separately)
+- `npm run icons` - Redraw the app icons and splash screens
+
+## Deployment
+
+The web app is the Vercel project `comics`, at https://comics-vert.vercel.app. The API is the service `api` in the Railway project `comics`. `vercel.json` forwards `/api` to Railway, so the browser only ever talks to one address.
+
+**Passkeys belong to `comics-vert.vercel.app`.** They don't work on Vercel's preview addresses, and moving to another domain means everyone has to make a new one.
+
+### Web App
+
+Vercel deploys every push to `main`.
+
+### API
+
+`.railway/railway.ts` describes the service, its volume and its variables. The service sleeps when nobody is using it, so the first request after a break takes a little longer. Pushing to GitHub does not deploy the API.
+
+```bash
+railway link --project comics --service api          # once per computer
+railway up server --path-as-root --service api --ci  # deploy the code
+railway config plan                                  # preview changes to railway.ts
+railway config apply                                 # apply them
+```
+
+When a change touches both, deploy the API first.
+
+### First Admin on a New Deployment
+
+1. Set the secret: `openssl rand -hex 32 | tr -d '\n' | railway variable set ADMIN_INVITE_TOKEN --stdin --service api`
+2. Deploy the API.
+3. Open `https://comics-vert.vercel.app/join/<token>` within 7 days and create your passkey.
+4. Load your existing collection's JSON file: **File** on desktop, **More → Import** on iPhone.
+
+The token stops working once an admin exists.
+
+### People and Devices
+
+- **Invite someone**: use **Account** on desktop, or **More → People** on iPhone. The link works once, for 7 days.
+- **Add a device**: devices that share your iCloud Keychain already have your passkey. For others, use **Account → Add another device**.
+- **Someone lost their passkey**: an admin can make them a new passkey link.
+
+### Backup and Restore
+
+Each person can export their collection as a JSON file and import it again. Importing replaces the current collection.
+
+To back up every account and collection, use Railway's backups for the `comics-data` volume.
 
 ## Data Format
 
@@ -120,16 +196,29 @@ Collections are stored as JSON arrays with the following structure:
 ## Project Structure
 
 ```
+server/src/
+├── accounts/         # People, invites, passkeys and sessions
+├── collections/      # One collection per person
+├── shared/           # What both use
+├── infrastructure/   # SQLite, Express, WebAuthn and configuration
+├── composition.ts    # Wires everything together
+└── main.ts           # Starts the API
+
 src/
-├── components/       # Reusable UI components
-├── config/           # Constants and configuration
-├── context/          # React contexts and providers
-├── hooks/            # Custom React hooks
-├── interfaces/       # TypeScript interfaces
-├── pages/            # Page components
-├── routes/           # Route definitions
-└── utils/            # Helper functions
+├── account/          # Signing in, invites and people
+├── collection/       # Loading, saving, importing and exporting
+├── comics/           # Searching, filtering, statistics and the comic form
+├── mobile/           # The iPhone layout
+├── infrastructure/   # HTTP, browser storage, passkeys and sharing
+├── shared/           # What the features have in common
+├── composition.ts    # Wires everything together
+└── pages/, components/, context/, hooks/, utils/   # The desktop layout
+
+test/                 # Web app tests
+.railway/             # Railway configuration
 ```
+
+Inside a feature, dependencies point inward: `ui` and `infrastructure` → `adapters` → `application` → `domain`. ESLint enforces that, along with short functions and no magic numbers (`eslint.clean-code.js`). Colors, sizes and durations for the iPhone layout are named in `src/styles/theme.css`, and a test rejects raw values elsewhere. The older desktop screens aren't held to all of these rules yet.
 
 ## Usage Tips
 

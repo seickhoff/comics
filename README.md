@@ -48,7 +48,7 @@ A web app for organizing a comic book collection, with a desktop layout and an i
   - Color intensity indicates collection density
   - Click any cell to filter by specific month/year
   - Identify gaps and collection patterns at a glance
-- **Overstreet Report**: Professional valuation report grouped by Title → Publisher → Volume. Neighboring issues share a line when their value and condition match; reprints and copies with a cover price always get their own
+- **Overstreet Report**: Professional valuation report grouped by Title → Publisher → Volume. Neighboring issues of the same value share a line. Differing copies of one issue each get their own, marked with what sets them apart: date, condition, printing or cover price
   - Annuals and other types follow the main run, and look-alike issues show their date or condition
   - Export to PDF via browser print functionality
   - Two-column format optimized for letter-sized paper

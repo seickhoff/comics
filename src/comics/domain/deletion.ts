@@ -1,5 +1,6 @@
 import type { ComicBook } from "../../interfaces/ComicBook";
 import { getComicKey } from "../../utils/comicKeys";
+import { spokenTitle } from "./comicFormat";
 
 /** Comics taken out of a collection, remembered well enough to put them back. */
 export class Deletion {
@@ -17,7 +18,7 @@ export class Deletion {
 
   describe(): string {
     const deleted = this.#before.filter((comic) => this.#isDeleted(comic));
-    return deleted.length === 1 ? `Deleted ${deleted[0].title}` : `Deleted ${deleted.length} comics`;
+    return deleted.length === 1 ? `Deleted ${spokenTitle(deleted[0].title)}` : `Deleted ${deleted.length} comics`;
   }
 
   /** The deleted comics where they were, among whatever else has changed since. */

@@ -1,5 +1,5 @@
 import { ArrowsDownUp, FunnelSimple, MagnifyingGlass, X, XCircle } from "@phosphor-icons/react";
-import { COMICS, describeCount, formatDollars, totalDollars } from "../../comics/domain/comicFormat";
+import { COMICS, describeCount, formatDollars, spokenTitle, totalDollars } from "../../comics/domain/comicFormat";
 import { describeFilter, NO_FILTERS } from "../../comics/domain/filters";
 import { useAppContext } from "../../hooks/useAppContext";
 import type { ColumnKey } from "../../interfaces/ComicBook";
@@ -55,7 +55,7 @@ export function ListHeader({ list, onSelect }: ListHeaderProps) {
           {describeCount(list.comics.length, COMICS)} · {formatDollars(totalDollars(list.comics))}
         </p>
         {onSelect && (
-          <button type="button" className="list-status__select" onClick={onSelect}>
+          <button type="button" className="bar-text-button" onClick={onSelect}>
             Select
           </button>
         )}
@@ -92,24 +92,31 @@ function FilterChips({ filterKeys }: { filterKeys: ColumnKey[] }) {
   const { filters, setFilters, mobileColumns } = useAppContext();
   const labelOf = (key: ColumnKey) => mobileColumns.find((column) => column.key === key)?.label;
   return (
-    <div className="filter-chips">
+    <div className="filter-bar">
+      <div className="filter-chips">
+        {filterKeys.map((key) => (
+          <button
+            key={key}
+            type="button"
+            className="chip"
+            aria-label={`Remove ${key} filter`}
+            onClick={() => setFilters((now) => ({ ...now, [key]: "" }))}
+          >
+            {labelOf(key)}: {spokenTitle(describeFilter(filters[key]))}
+            <X size={ICON_SIZE.small} weight="bold" aria-hidden="true" />
+          </button>
+        ))}
+      </div>
       {filterKeys.length > 1 && (
-        <button type="button" className="chip chip--accent" onClick={() => setFilters(NO_FILTERS)}>
-          Clear all
+        <button
+          type="button"
+          className="bar-text-button"
+          aria-label="Clear all filters"
+          onClick={() => setFilters(NO_FILTERS)}
+        >
+          Clear
         </button>
       )}
-      {filterKeys.map((key) => (
-        <button
-          key={key}
-          type="button"
-          className="chip"
-          aria-label={`Remove ${key} filter`}
-          onClick={() => setFilters((now) => ({ ...now, [key]: "" }))}
-        >
-          {labelOf(key)}: {describeFilter(filters[key])}
-          <X size={ICON_SIZE.small} weight="bold" aria-hidden="true" />
-        </button>
-      ))}
     </div>
   );
 }

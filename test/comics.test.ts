@@ -2,7 +2,14 @@ import { getDefaultSettings } from "../src/config/defaultSettings";
 import { describe, expect, it } from "vitest";
 import { exportJson, withTimestamp } from "../src/collection/domain/exportFile";
 import { restoreDocument } from "../src/collection/domain/collectionDocument";
-import { comicDate, comicName, COPIES, describeCount, publisherLine } from "../src/comics/domain/comicFormat";
+import {
+  comicDate,
+  COPIES,
+  describeCount,
+  issueLabel,
+  publisherLine,
+  spokenTitle,
+} from "../src/comics/domain/comicFormat";
 import { Deletion } from "../src/comics/domain/deletion";
 import { decadeFilter, describeFilter, exactFilters } from "../src/comics/domain/filters";
 import {
@@ -32,13 +39,16 @@ const undated = comic({ title: "Thor", year: "", month: "", value: "oops" });
 
 describe("describing comics", () => {
   it("names them in plain words", () => {
-    expect([comicName(spidey), publisherLine(spidey), comicDate(spidey)]).toEqual([
-      "Spider-Man #12",
-      "Marvel, v1",
-      "May 1964",
-    ]);
+    expect([issueLabel(spidey), publisherLine(spidey), comicDate(spidey)]).toEqual(["#12", "Marvel, v1", "May 1964"]);
     expect([describeCount(1, COPIES), describeCount(1200, COPIES)]).toEqual(["1 copy", "1,200 copies"]);
   });
+  it.each([
+    ["Uncanny X-Men The", "The Uncanny X-Men"],
+    ["Draft, The", "The Draft"],
+    ["The Avengers", "The Avengers"],
+    ["Last of The Viking Heroes", "Last of The Viking Heroes"],
+    ["", ""],
+  ])("says %j as %j", (filed, spoken) => expect(spokenTitle(filed)).toBe(spoken));
 });
 
 describe("searching", () => {

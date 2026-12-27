@@ -1,5 +1,14 @@
 import type { ComicBook } from "../../interfaces/ComicBook";
-import { COPIES, describeCount, dollarsOf, formatDollars, issueLabel, ISSUES, publisherLine } from "./comicFormat";
+import {
+  COPIES,
+  describeCount,
+  dollarsOf,
+  formatDollars,
+  issueLabel,
+  ISSUES,
+  publisherLine,
+  spokenTitle,
+} from "./comicFormat";
 import { decadeFilter, exactFilters, type Filters } from "./filters";
 import type { CollectionStatistics, Tally } from "./statistics";
 
@@ -49,7 +58,7 @@ function rankDuplicate({ comic, ...copies }: Issue & { count: number; comic: Com
 
 function rankTitle({ title, publisher, volume, count }: Series & { count: number }): RankedItem {
   return {
-    label: title,
+    label: spokenTitle(title),
     detail: publisherLine({ publisher, volume }),
     value: describeCount(count, ISSUES),
     filters: exactFilters({ title, publisher, volume }),
@@ -74,7 +83,7 @@ function rankDecade({ decade, count }: { decade: string; count: number }): Ranke
 
 function describeIssue({ title, publisher, volume, issue }: Issue): Omit<RankedItem, "value"> {
   return {
-    label: title,
+    label: spokenTitle(title),
     labelEnd: issueLabel({ issue }),
     detail: publisherLine({ publisher, volume }),
     filters: exactFilters({ title, publisher, volume, issue }),

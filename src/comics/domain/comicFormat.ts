@@ -16,9 +16,12 @@ export function totalDollars(comics: readonly ComicBook[]): number {
   return comics.reduce((sum, comic) => sum + dollarsOf(comic), 0);
 }
 
-/** "The Amazing Spider-Man #12" */
-export function comicName(comic: Pick<ComicBook, "title" | "issue">): string {
-  return [comic.title, issueLabel(comic)].filter(Boolean).join(" ");
+/** Collections file "The Avengers" under A, as "Avengers The" or "Avengers, The". */
+const FILED_UNDER_NEXT_WORD = /^(.+?),? The$/;
+
+/** A title as people say it: "Uncanny X-Men The" reads "The Uncanny X-Men". */
+export function spokenTitle(title: string): string {
+  return title.replace(FILED_UNDER_NEXT_WORD, "The $1");
 }
 
 /** "#12", or nothing for a comic without a number. */

@@ -525,11 +525,6 @@ html[data-shell="ios"] body::before {
   font-size: var(--text-sm);
 }
 
-.ios .chip--accent {
-  color: var(--accent);
-  font-weight: var(--weight-semibold);
-}
-
 .ios .button {
   display: flex;
   align-items: center;
@@ -628,13 +623,34 @@ html[data-shell="ios"] body::before {
   margin-right: calc(var(--space-5) * -1);
 }
 
+.filter-bar {
+  display: flex;
+  align-items: center;
+  margin: var(--space-4) 0 0 calc(var(--gutter) * -1);
+}
+
+/* The chips slide sideways and fade out at the edges, while Clear stays put. */
 .filter-chips {
   display: flex;
+  flex: 1;
   gap: var(--space-3);
-  margin: var(--space-4) calc(var(--gutter) * -1) 0;
+  min-width: 0;
   padding: 0 var(--gutter);
   overflow-x: auto;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black var(--gutter),
+    black calc(100% - var(--gutter)),
+    transparent
+  );
+  overscroll-behavior-x: contain;
   scrollbar-width: none;
+}
+
+/* For versions of Safari without scrollbar-width. */
+.filter-chips::-webkit-scrollbar {
+  display: none;
 }
 
 .list-status {
@@ -644,7 +660,8 @@ html[data-shell="ios"] body::before {
   min-height: var(--touch);
 }
 
-.ios .list-status__select {
+.ios .bar-text-button {
+  flex: none;
   min-height: var(--touch);
   padding-left: var(--space-6);
   color: var(--on-backdrop);

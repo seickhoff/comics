@@ -1,7 +1,8 @@
-/** Draws the Home Screen icons and iPhone splash screens into public/. Run with `npm run icons`. */
+/** Draws the favicons, Home Screen icons and iPhone splash screens into public/. Run with `npm run icons`. */
 import { mkdir, writeFile } from "node:fs/promises";
 import sharp from "sharp";
-import { bookMarkSvg, FULL_BLEED, MASKABLE, ROUNDED_TILE, splashSvg } from "./book-mark.ts";
+import { comicsMarkSvg, FULL_BLEED, MASKABLE, ROUNDED_TILE, splashSvg } from "./comics-mark.ts";
+import { packIco } from "./ico.ts";
 import { IPHONE_SCREENS, splashPath, splashPixels } from "./iphone-screens.ts";
 
 const PUBLIC = new URL("../public/", import.meta.url);
@@ -12,6 +13,8 @@ const ICONS = [
   { file: "icons/icon-512.png", size: 512, mark: ROUNDED_TILE },
   { file: "icons/icon-512-maskable.png", size: 512, mark: MASKABLE },
 ];
+
+const FAVICONS = [{ size: 16 }, { size: 32 }, { size: 48 }];
 
 interface Picture {
   readonly svg: string;
@@ -30,9 +33,18 @@ async function render({ svg, file, width, height }: Picture) {
   console.log(`wrote public/${file}`);
 }
 
-await writeFile(new URL("favicon.svg", PUBLIC), bookMarkSvg(ROUNDED_TILE));
+async function faviconImage({ size }: { size: number }) {
+  const png = await sharp(Buffer.from(comicsMarkSvg(ROUNDED_TILE)))
+    .resize(size, size)
+    .png()
+    .toBuffer();
+  return { size, png };
+}
+
+await writeFile(new URL("favicon.ico", PUBLIC), packIco(await Promise.all(FAVICONS.map(faviconImage))));
+await writeFile(new URL("favicon.svg", PUBLIC), comicsMarkSvg(ROUNDED_TILE));
 for (const { file, size, mark } of ICONS) {
-  await render({ svg: bookMarkSvg(mark), file, width: size, height: size });
+  await render({ svg: comicsMarkSvg(mark), file, width: size, height: size });
 }
 for (const screen of IPHONE_SCREENS) {
   const { width, height } = splashPixels(screen);

@@ -1026,15 +1026,11 @@ html[data-shell="ios"] body::before {
 }
 
 .welcome__mark {
-  display: grid;
-  place-items: center;
   width: var(--welcome-mark-size);
   height: var(--welcome-mark-size);
   margin-bottom: var(--space-4);
   border-radius: var(--radius-lg);
-  background: var(--surface);
   box-shadow: var(--shadow-card);
-  color: var(--accent);
 }
 
 .ios .welcome__title {

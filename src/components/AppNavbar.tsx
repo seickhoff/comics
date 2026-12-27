@@ -101,7 +101,7 @@ export function AppNavbar() {
       <Container>
         <Navbar.Brand as={Link} to="/">
           <img
-            src="/book-svgrepo-com.svg"
+            src="/favicon.svg"
             alt="Comic Book Collection Manager"
             height="40"
             className="d-inline-block align-top"

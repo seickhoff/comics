@@ -1,5 +1,6 @@
 import { ReactNode, useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
+import { onBarTap } from "./backToTop";
 import { KEY } from "./keys.constants";
 
 interface SheetProps {
@@ -49,7 +50,7 @@ export function Sheet({ title, onClose, closeLabel = "Cancel", action, full, chi
         aria-labelledby={titleId}
         tabIndex={-1}
       >
-        <header className="sheet__bar">
+        <header className="sheet__bar" onClick={onBarTap}>
           <button type="button" className="text-button" onClick={onClose}>
             {closeLabel}
           </button>

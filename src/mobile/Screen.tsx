@@ -1,6 +1,7 @@
 import { ReactNode } from "react";
 import { CaretLeft } from "@phosphor-icons/react";
 import { Link } from "react-router-dom";
+import { onBarTap } from "./backToTop";
 import { ICON_SIZE } from "./sizes.constants";
 
 interface ScreenProps {
@@ -17,7 +18,7 @@ interface ScreenProps {
 export function Screen({ title, back, actions, pinned, children }: ScreenProps) {
   return (
     <>
-      <header className="screen-bar" data-pinned={pinned ? true : undefined}>
+      <header className="screen-bar" data-pinned={pinned ? true : undefined} onClick={onBarTap}>
         {back && (
           <Link to={back.to} className="screen-bar__back">
             <CaretLeft size={ICON_SIZE.button} weight="bold" aria-hidden="true" />

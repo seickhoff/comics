@@ -1,5 +1,6 @@
 import { Books, ChartBar, DotsThreeCircle, GridFour, Plus, type Icon } from "@phosphor-icons/react";
 import { NavLink, useLocation } from "react-router-dom";
+import { backToTop } from "./backToTop";
 import { ROUTE } from "./routes.constants";
 import { ICON_SIZE } from "./sizes.constants";
 
@@ -58,7 +59,7 @@ function TabLink({ tab }: { tab: Tab }) {
   const isOpen = pathname.startsWith(tab.to) || !!tab.covers?.includes(pathname);
   // Tapping the open tab goes back to the top, as on iPhone.
   const onClick = () => {
-    if (pathname === tab.to) document.querySelector(".screen-content")?.scrollTo({ top: 0, behavior: "smooth" });
+    if (pathname === tab.to) backToTop(document.querySelector(".screen-content") ?? undefined);
   };
   return (
     <NavLink to={tab.to} className="tab-bar__tab" data-open={isOpen || undefined} onClick={onClick}>

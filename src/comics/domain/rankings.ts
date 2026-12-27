@@ -11,6 +11,7 @@ import {
 } from "./comicFormat";
 import { decadeFilter, exactFilters, type Filters } from "./filters";
 import type { CollectionStatistics, Tally } from "./statistics";
+import { versionLabel } from "./version";
 
 export interface RankedItem {
   readonly label: string;
@@ -31,7 +32,6 @@ export interface Ranking {
 }
 
 type Series = Pick<ComicBook, "title" | "publisher" | "volume">;
-type Issue = Series & Pick<ComicBook, "issue">;
 
 /** The collection's rankings, leaving out any with nothing in them. */
 export function rankCollection(statistics: CollectionStatistics): Ranking[] {
@@ -49,11 +49,11 @@ export function rankCollection(statistics: CollectionStatistics): Ranking[] {
 }
 
 function rankByValue(comic: ComicBook): RankedItem {
-  return { ...describeIssue(comic), comic, value: formatDollars(comic.value) };
+  return { ...describeCopy(comic), value: formatDollars(comic.value) };
 }
 
-function rankDuplicate({ comic, ...copies }: Issue & { count: number; comic: ComicBook }): RankedItem {
-  return { ...describeIssue(copies), comic, value: describeCount(copies.count, COPIES) };
+function rankDuplicate({ comic, count }: { comic: ComicBook; count: number }): RankedItem {
+  return { ...describeCopy(comic), value: describeCount(count, COPIES) };
 }
 
 function rankTitle({ title, publisher, volume, count }: Series & { count: number }): RankedItem {
@@ -81,11 +81,13 @@ function rankDecade({ decade, count }: { decade: string; count: number }): Ranke
   return { label: decade, value: count.toLocaleString(), filters: decadeFilter(decade) };
 }
 
-function describeIssue({ title, publisher, volume, issue }: Issue): Omit<RankedItem, "value"> {
+function describeCopy(comic: ComicBook): Omit<RankedItem, "value"> {
+  const { title, publisher, volume, issue } = comic;
   return {
+    comic,
     label: spokenTitle(title),
     labelEnd: issueLabel({ issue }),
-    detail: publisherLine({ publisher, volume }),
+    detail: [publisherLine(comic), versionLabel(comic)].filter(Boolean).join(" · "),
     filters: exactFilters({ title, publisher, volume, issue }),
   };
 }

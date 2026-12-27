@@ -1,4 +1,5 @@
 import { ComicBook, GradeCode } from "../interfaces/ComicBook";
+import { DEFAULT_CURRENCY } from "../comics/domain/version";
 import { generateUUID } from "./uuid";
 
 /**
@@ -35,12 +36,13 @@ export function normalizeComicBook(raw: Partial<ComicBook>): ComicBook {
     month = monthNum > 0 ? monthNum.toString().padStart(2, "0") : toString(raw.month);
   }
 
-  // Normalize value to 2 decimal places if provided
-  let value = "";
-  if (raw.value !== null && raw.value !== undefined && raw.value !== "") {
-    const valueNum = toNumber(raw.value);
-    value = valueNum > 0 ? valueNum.toFixed(2) : toString(raw.value);
-  }
+  // Money gets 2 decimal places when it is a number
+  const toMoney = (val: unknown): string => {
+    const amount = toNumber(val);
+    return amount > 0 ? amount.toFixed(2) : toString(val).trim();
+  };
+  const toOptional = (val: unknown): string | undefined => toString(val).trim() || undefined;
+  const coverPrice = toMoney(raw.coverPrice) || undefined;
 
   // Ensure condition is a valid grade code, default to NM
   const condition =
@@ -57,9 +59,13 @@ export function normalizeComicBook(raw: Partial<ComicBook>): ComicBook {
     month,
     year: toString(raw.year),
     quantity: toNumber(raw.quantity, 1),
-    value,
+    value: toMoney(raw.value),
     condition,
     type: raw.type !== null && raw.type !== undefined && raw.type !== "" ? toString(raw.type) : undefined,
+    distribution: toOptional(raw.distribution),
+    printing: toOptional(raw.printing),
+    coverPrice,
+    coverCurrency: coverPrice && (toOptional(raw.coverCurrency) ?? DEFAULT_CURRENCY),
     writer: toArray(raw.writer),
     artist: toArray(raw.artist),
     comments:

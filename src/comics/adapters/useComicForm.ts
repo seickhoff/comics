@@ -4,6 +4,7 @@ import { useComicFormOptions } from "../../hooks/useComicFormOptions";
 import type { ComicBook } from "../../interfaces/ComicBook";
 import { calculateBulkAddCount, generateBulkComics } from "../../utils/bulkComicGenerator";
 import { getEmptyComic } from "../../utils/comicDefaults";
+import { canSplit } from "../domain/splitting";
 
 export const FORM_MODE = { add: "add", edit: "edit" } as const;
 export type FormMode = (typeof FORM_MODE)[keyof typeof FORM_MODE];
@@ -18,6 +19,8 @@ export interface ComicFormOptions {
   readonly mode: FormMode;
   readonly existingComics: ComicBook[];
   readonly initialComic?: ComicBook;
+  /** Gives one copy its own row. Only for editing a single comic. */
+  readonly onSplit?: (comic: ComicBook) => void;
   readonly onSubmit: (submission: ComicSubmission) => void;
 }
 
@@ -31,7 +34,7 @@ const RUN_FAILED = "Failed to generate bulk comics.";
 const RUN_REFUSED_TITLE = "Check the issues";
 
 /** What the comic form does, shared by the desktop form and the phone sheet. */
-export function useComicForm({ mode, existingComics, initialComic, onSubmit }: ComicFormOptions) {
+export function useComicForm({ mode, existingComics, initialComic, onSubmit, onSplit }: ComicFormOptions) {
   const { addToast } = useToast();
   const options = useComicFormOptions(existingComics);
   const { startOver, ...draft } = useComicDraft(initialComic);
@@ -45,7 +48,8 @@ export function useComicForm({ mode, existingComics, initialComic, onSubmit }: C
   };
 
   const bulkAddCount = isRun ? calculateBulkAddCount(draft.comic.issue ?? "", draft.endingIssue) : 0;
-  return { ...draft, options, bulkAddCount, submit };
+  const split = onSplit && canSplit(draft.comic) ? () => onSplit(draft.comic as ComicBook) : undefined;
+  return { ...draft, options, bulkAddCount, submit, split };
 }
 
 type Draft = Pick<ReturnType<typeof useComicDraft>, "comic" | "endingIssue" | "appendComments">;

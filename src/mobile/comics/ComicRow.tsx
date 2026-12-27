@@ -1,6 +1,7 @@
 import { memo, type MouseEvent } from "react";
 import { CheckCircle, Circle, Trash } from "@phosphor-icons/react";
 import { comicDate, formatDollars, issueLabel, publisherLine, spokenTitle } from "../../comics/domain/comicFormat";
+import { versionLabel } from "../../comics/domain/version";
 import type { ComicBook } from "../../interfaces/ComicBook";
 import { ICON_SIZE } from "../sizes.constants";
 import { SplitLine } from "../SplitLine";
@@ -65,6 +66,7 @@ function SelectionMark({ isSelected }: { isSelected: boolean }) {
 function ComicFace({ comic }: { comic: ComicBook }) {
   const publisher = publisherLine(comic);
   const date = comicDate(comic);
+  const version = versionLabel(comic);
   return (
     <>
       <span className="comic-row__text">
@@ -74,6 +76,7 @@ function ComicFace({ comic }: { comic: ComicBook }) {
         <span className="comic-row__detail">
           <SplitLine start={publisher} end={publisher && date ? `· ${date}` : date} />
         </span>
+        {version && <span className="comic-row__detail">{version}</span>}
       </span>
       <span className="comic-row__side">
         {comic.value && <span className="comic-row__value">{formatDollars(comic.value)}</span>}

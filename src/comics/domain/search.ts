@@ -1,4 +1,5 @@
 import type { ComicBook } from "../../interfaces/ComicBook";
+import { versionLabel } from "./version";
 
 /** Every comic with the text that a search looks through. */
 export type SearchIndex = ReadonlyMap<ComicBook, string>;
@@ -17,6 +18,7 @@ export function searchComics(index: SearchIndex, search: string): ComicBook[] {
 
 function searchableText(comic: ComicBook): string {
   const { title, issue, publisher, year, type, condition, writer, artist, comments } = comic;
-  const fields = [title, issue && `#${issue}`, publisher, year, type, condition, writer, artist, comments];
+  const about = [publisher, year, type, versionLabel(comic), condition];
+  const fields = [title, issue && `#${issue}`, ...about, writer, artist, comments];
   return fields.flat().filter(Boolean).join(" ").toLowerCase();
 }

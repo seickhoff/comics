@@ -10,6 +10,8 @@ import { useTableFiltering } from "../hooks/useTableFiltering";
 import { useTableSelection } from "../hooks/useTableSelection";
 import { useComicDataUpdates } from "../hooks/useComicDataUpdates";
 import { COLUMN_ALIGNMENT } from "../config/constants";
+import { useCopySplitting } from "../comics/adapters/useCopySplitting";
+import { coverPriceLabel } from "../comics/domain/version";
 
 export type TableReportProps = {
   tableId: string;
@@ -95,6 +97,8 @@ export const TableReport = ({ tableId }: TableReportProps) => {
     setSelectedComic,
     setIsBatchMode,
   });
+
+  const splitCopy = useCopySplitting(handleRowClick);
 
   // Determine checkbox color based on selection state
   const getCheckboxColor = () => {
@@ -252,6 +256,8 @@ export const TableReport = ({ tableId }: TableReportProps) => {
                     value = isNaN(num) ? value : num.toLocaleString("en-US", { style: "currency", currency: "USD" });
                   }
 
+                  if (col.key === "coverPrice") value = coverPriceLabel(row);
+
                   const display = Array.isArray(value) ? value.join(", ") : value;
 
                   // Alignment
@@ -292,6 +298,7 @@ export const TableReport = ({ tableId }: TableReportProps) => {
                 existingComics={tableData}
                 initialComic={selectedComic}
                 onSubmit={handleSave}
+                onSplit={isBatchMode ? undefined : splitCopy}
                 onCancel={() => setShowEditModal(false)}
                 isBatchMode={isBatchMode}
               />

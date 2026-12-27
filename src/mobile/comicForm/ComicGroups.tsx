@@ -1,6 +1,6 @@
 import { isMonthNumber, MONTHS, monthText } from "../../comics/domain/months";
 import { GradeCode, GradeDescription } from "../../interfaces/ComicBook";
-import { Group, SwitchRow } from "../List";
+import { ButtonRow, Group, SwitchRow } from "../List";
 import { ChoiceRow, TextRow, type Choice, type InputHints } from "./FieldRows";
 import { NamesRow } from "./NamesRow";
 import type { ComicSheetForm } from "./useComicSheet";
@@ -8,6 +8,8 @@ import type { ComicSheetForm } from "./useComicSheet";
 const NAMES: InputHints = { autoCapitalize: "words" };
 const WHOLE_NUMBER: InputHints = { inputMode: "numeric" };
 const NOT_A_DIGIT = /\D/g;
+const SPLIT_NOTE =
+  "Copies that differ in condition or version need their own rows. Splitting also saves your changes here.";
 const RUN_NOTE = "Issue numbers go up by one, and so do the months, starting from the date above.";
 
 interface GroupProps {
@@ -65,7 +67,7 @@ export function ValueGroup({ form }: GroupProps) {
     form.handleChange("quantity", digits && Number(digits));
   };
   return (
-    <Group title="Condition & Value">
+    <Group title="Condition & Value" note={form.split && SPLIT_NOTE}>
       <ConditionRow form={form} />
       <TextRow
         label="Value ($)"
@@ -81,6 +83,7 @@ export function ValueGroup({ form }: GroupProps) {
         {...WHOLE_NUMBER}
         placeholder={form.emptyHint ?? "1"}
       />
+      {form.split && <ButtonRow label="Split off one copy" tone="accent" onClick={form.split} />}
     </Group>
   );
 }

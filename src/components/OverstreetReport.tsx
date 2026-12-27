@@ -4,7 +4,8 @@ import { ChevronLeft, ChevronRight } from "react-bootstrap-icons";
 import { ComicBook } from "../interfaces/ComicBook";
 import { useIsMobile } from "../hooks/useIsMobile";
 import { AppSettings } from "../context/AppContext";
-import { normalizeTitle, parseNumber } from "../utils/comicSorting";
+import { issueLines } from "../comics/domain/issueLines";
+import { normalizeTitle } from "../utils/comicSorting";
 import { OVERSTREET_CONFIG } from "../config/constants";
 
 interface OverstreetProps {
@@ -17,9 +18,6 @@ function formatCurrency(value: string | number): string {
   const num = typeof value === "string" ? Number(value) : value;
   return num.toLocaleString("en-US", { style: "currency", currency: "USD" }).replace("$", "");
 }
-
-// Parse issue number (alias to parseNumber for clarity in this context)
-const parseIssue = parseNumber;
 
 // JSX-based line with responsive dotted leader and hover background
 // Supports multi-line display when content is too long
@@ -168,76 +166,6 @@ function groupByTitlePublisherVolume(comics: ComicBook[]) {
   return groups;
 }
 
-// Format issue label - display "No Number" for blank/empty issues
-function formatIssueLabel(issue: string): string {
-  return issue && issue.trim() !== "" ? issue : "No Number";
-}
-
-// Build issue lines
-function buildIssueLines(issues: ComicBook[]): { label: string; value: string }[] {
-  // Deduplicate: keep only unique issue+value combinations
-  const uniqueMap = new Map<string, ComicBook>();
-  for (const comic of issues) {
-    const key = `${comic.issue}||${comic.value}`;
-    if (!uniqueMap.has(key)) {
-      uniqueMap.set(key, comic);
-    }
-  }
-  const uniqueIssues = Array.from(uniqueMap.values());
-
-  const numeric = uniqueIssues.filter((i) => parseIssue(i.issue) !== null);
-  const nonNumeric = uniqueIssues.filter((i) => parseIssue(i.issue) === null);
-
-  numeric.sort((a, b) => parseIssue(a.issue)! - parseIssue(b.issue)!);
-  nonNumeric.sort((a, b) => a.issue.localeCompare(b.issue));
-
-  const runs: { label: string; value: string }[] = [];
-  let runStart: ComicBook | null = null;
-  let prev: ComicBook | null = null;
-
-  for (const comic of numeric) {
-    if (runStart && prev && parseIssue(prev.issue)! + 1 === parseIssue(comic.issue)! && prev.value === comic.value) {
-      prev = comic;
-    } else {
-      if (runStart && prev) {
-        const label =
-          runStart.issue === prev.issue
-            ? formatIssueLabel(runStart.issue)
-            : `${formatIssueLabel(runStart.issue)}-${formatIssueLabel(prev.issue)}`;
-        runs.push({ label, value: runStart.value });
-      }
-      runStart = comic;
-      prev = comic;
-    }
-  }
-
-  if (runStart && prev) {
-    const label =
-      runStart.issue === prev.issue
-        ? formatIssueLabel(runStart.issue)
-        : `${formatIssueLabel(runStart.issue)}-${formatIssueLabel(prev.issue)}`;
-    runs.push({ label, value: runStart.value });
-  }
-
-  // Merge consecutive runs with same value
-  const merged: { label: string; value: string }[] = [];
-  for (const run of runs) {
-    const last = merged[merged.length - 1];
-    if (last && last.value === run.value) {
-      last.label = `${last.label}, ${run.label}`;
-    } else {
-      merged.push({ ...run });
-    }
-  }
-
-  // Append non-numeric
-  for (const comic of nonNumeric) {
-    merged.push({ label: formatIssueLabel(comic.issue), value: comic.value });
-  }
-
-  return merged;
-}
-
 export default function OverstreetReport({ comics, settings }: OverstreetProps) {
   const groups = groupByTitlePublisherVolume(comics);
   const [currentPage, setCurrentPage] = useState(0);
@@ -254,7 +182,7 @@ export default function OverstreetReport({ comics, settings }: OverstreetProps) 
 
   groups.forEach((g) => {
     allItems.push({ type: "header", title: g.title, publisher: g.publisher, volume: g.volume });
-    const lines = buildIssueLines(g.issues);
+    const lines = issueLines(g.issues);
     lines.forEach((line) => allItems.push({ type: "line", left: line.label, right: line.value }));
   });
 

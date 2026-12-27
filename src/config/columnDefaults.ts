@@ -6,6 +6,10 @@ export const defaultColumns: ColumnConfig[] = [
   { key: "volume", label: "Volume", visible: true },
   { key: "issue", label: "Issue", visible: true },
   { key: "type", label: "Type", visible: true },
+  { key: "distribution", label: "Sold As", visible: false },
+  { key: "printing", label: "Printing", visible: false },
+  { key: "coverPrice", label: "Cover Price", visible: false },
+  { key: "coverCurrency", label: "Currency", visible: false },
   { key: "month", label: "Month", visible: true },
   { key: "year", label: "Year", visible: true },
   { key: "quantity", label: "Quantity", visible: true },
@@ -23,6 +27,10 @@ export const defaultMobileColumns: ColumnConfig[] = [
   { key: "volume", label: "Volume", visible: false },
   { key: "issue", label: "Issue", visible: true },
   { key: "type", label: "Type", visible: false },
+  { key: "distribution", label: "Sold As", visible: false },
+  { key: "printing", label: "Printing", visible: false },
+  { key: "coverPrice", label: "Cover Price", visible: false },
+  { key: "coverCurrency", label: "Currency", visible: false },
   { key: "month", label: "Month", visible: true },
   { key: "year", label: "Year", visible: true },
   { key: "quantity", label: "Quantity", visible: false },
@@ -33,5 +41,5 @@ export const defaultMobileColumns: ColumnConfig[] = [
   { key: "comments", label: "Comments", visible: false },
 ];
 
-// Default desktop columns (all visible)
+// Default desktop columns (all but the version details)
 export const defaultDesktopColumns: ColumnConfig[] = [...defaultColumns];

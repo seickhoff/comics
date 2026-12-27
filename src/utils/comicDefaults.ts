@@ -21,6 +21,10 @@ export function getEmptyComic(): Partial<ComicBook> {
     quantity: APP_CONFIG.DEFAULTS.QUANTITY,
     condition: APP_CONFIG.DEFAULTS.CONDITION,
     type: "",
+    distribution: "",
+    printing: "",
+    coverPrice: "",
+    coverCurrency: "",
     comments: "",
   };
 }

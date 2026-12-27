@@ -25,6 +25,7 @@ A web app for organizing a comic book collection, with a desktop layout and an i
 - **Edit & Delete**: Modify individual comics or batch-edit multiple selections
 - **Smart Search**: Regex-powered filtering with AND/OR logic across all fields
 - **Multi-Column Sorting**: Intelligent sorting that handles titles with "The" prefix
+- **Versions**: Record how a copy was sold (newsstand or direct), its printing and its cover price, and split mixed copies into their own rows
 - **Auto-Complete**: Field suggestions based on your existing collection
 
 ### Batch Operations
@@ -170,6 +171,10 @@ Collections are stored as JSON arrays with the following structure:
     "volume": "1",
     "issue": "1",
     "type": "",
+    "distribution": "Newsstand",
+    "printing": "1st",
+    "coverPrice": "0.12",
+    "coverCurrency": "USD",
     "month": "03",
     "year": "1963",
     "quantity": 1,
@@ -181,6 +186,17 @@ Collections are stored as JSON arrays with the following structure:
   }
 ]
 ```
+
+### Version Fields
+
+All four are optional, and hidden in the desktop table until you turn their columns on.
+
+| Field           | Values                                                         |
+| --------------- | -------------------------------------------------------------- |
+| `distribution`  | `Newsstand`, `Direct`, `Whitman` or `Other`                    |
+| `printing`      | `1st` to `10th`, or `Reprint` when the number is unknown       |
+| `coverPrice`    | The price on the cover, such as `0.35`                         |
+| `coverCurrency` | `USD`, `CAD`, `GBP` or `AUD`. `USD` when there is only a price |
 
 ### Grade Codes
 

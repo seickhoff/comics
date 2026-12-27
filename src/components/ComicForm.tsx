@@ -3,6 +3,7 @@ import Select from "react-select/creatable";
 import { ComicBook, GradeCode, GradeDescription } from "../interfaces/ComicBook";
 import { ComicFormOptions, useComicForm } from "../comics/adapters/useComicForm";
 import { BATCH_MARKERS } from "../config/constants";
+import { VersionFields } from "./VersionFields";
 
 interface ComicFormProps extends Omit<ComicFormOptions, "onSubmit"> {
   onSubmit: (comic: ComicBook, isLastInBulk?: boolean, appendComments?: boolean) => void;
@@ -10,7 +11,15 @@ interface ComicFormProps extends Omit<ComicFormOptions, "onSubmit"> {
   isBatchMode?: boolean;
 }
 
-export function ComicForm({ mode, existingComics, initialComic, onSubmit, onCancel, isBatchMode }: ComicFormProps) {
+export function ComicForm({
+  mode,
+  existingComics,
+  initialComic,
+  onSubmit,
+  onSplit,
+  onCancel,
+  isBatchMode,
+}: ComicFormProps) {
   const isEdit = mode === "edit";
   const {
     comic,
@@ -21,11 +30,13 @@ export function ComicForm({ mode, existingComics, initialComic, onSubmit, onCanc
     setAppendComments,
     bulkAddCount,
     submit,
+    split,
     options,
   } = useComicForm({
     mode,
     existingComics,
     initialComic,
+    onSplit,
     onSubmit: ({ comic, isLastInRun, appendsComments }) => onSubmit(comic, isLastInRun, appendsComments),
   });
   const {
@@ -242,6 +253,8 @@ export function ComicForm({ mode, existingComics, initialComic, onSubmit, onCanc
           </Form.Select>
         </Col>
 
+        <VersionFields comic={comic} handleChange={handleChange} isBatchMode={isBatchMode} />
+
         {/* Writers */}
         <Col lg={6}>
           <Form.Label>Writers</Form.Label>
@@ -313,6 +326,16 @@ export function ComicForm({ mode, existingComics, initialComic, onSubmit, onCanc
       </Row>
 
       <div className="mt-3 text-end">
+        {split && (
+          <Button
+            variant="outline-secondary"
+            className="me-2"
+            onClick={split}
+            title="Saves your changes and gives one copy its own row, for a different condition or version"
+          >
+            Split Off One Copy
+          </Button>
+        )}
         {isEdit && onCancel && (
           <Button variant="secondary" className="me-2" onClick={onCancel}>
             Cancel

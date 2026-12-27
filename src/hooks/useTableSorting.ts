@@ -5,6 +5,9 @@ import { normalizeTitle } from "../utils/comicSorting";
 type SortDirection = "asc" | "desc";
 export type SortConfig = { key: keyof ComicBook; direction: SortDirection }[];
 
+/** Sorts after everything else, for comics without a value in the field. */
+const LAST = "\uffff";
+
 interface UseTableSortingProps {
   tableId: string;
   data: ComicBook[];
@@ -64,8 +67,8 @@ export function useTableSorting({ tableId, data, tableSortConfig, setTableSortCo
 
   const sortedData = [...data].sort((a, b) => {
     for (const { key, direction } of sortConfig) {
-      let aValue = a[key];
-      let bValue = b[key];
+      let aValue = a[key] ?? LAST;
+      let bValue = b[key] ?? LAST;
 
       if (key === "title") {
         aValue = normalizeTitle(String(aValue));

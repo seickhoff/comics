@@ -10,6 +10,14 @@ export interface ComicBook {
   value: string;
   condition: string;
   type?: string;
+  /** How this copy was sold: "Newsstand" or "Direct". */
+  distribution?: string;
+  /** "1st", "2nd" and so on, or "Reprint". */
+  printing?: string;
+  /** What is printed on the cover: "0.35". */
+  coverPrice?: string;
+  /** Present whenever there is a cover price. */
+  coverCurrency?: string;
   writer?: string[];
   artist?: string[];
   comments?: string;
@@ -48,6 +56,10 @@ export type ColumnKey =
   | "value"
   | "condition"
   | "type"
+  | "distribution"
+  | "printing"
+  | "coverPrice"
+  | "coverCurrency"
   | "writer"
   | "artist"
   | "comments";

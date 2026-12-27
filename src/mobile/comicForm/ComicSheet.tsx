@@ -2,6 +2,7 @@ import type { FormEvent } from "react";
 import { Group, SwitchRow } from "../List";
 import { Sheet } from "../Sheet";
 import { ComicGroup, CreatorsGroup, IssueGroup, ValueGroup } from "./ComicGroups";
+import { VersionGroup } from "./VersionGroup";
 import { useComicSheet, type ComicSheetForm, type ComicSheetOptions } from "./useComicSheet";
 
 const COMMENT_ROWS = 3;
@@ -34,6 +35,7 @@ export function ComicSheet({ onClose, ...options }: ComicSheetProps) {
         )}
         <ComicGroup form={form} />
         <IssueGroup form={form} />
+        <VersionGroup form={form} />
         <ValueGroup form={form} />
         <CreatorsGroup form={form} />
         <CommentsGroup form={form} />

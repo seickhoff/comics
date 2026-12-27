@@ -41,8 +41,8 @@ export const APP_CONFIG = {
  * Commonly used alignment configurations for table columns
  */
 export const COLUMN_ALIGNMENT = {
-  CENTER: ["issue", "month", "year", "quantity", "condition"] as const,
-  RIGHT: ["value"] as const,
+  CENTER: ["issue", "month", "year", "quantity", "condition", "printing", "coverCurrency"] as const,
+  RIGHT: ["value", "coverPrice"] as const,
 } as const;
 
 /**

@@ -1,3 +1,4 @@
+import { useCopySplitting } from "../../comics/adapters/useCopySplitting";
 import { FORM_MODE, type ComicSubmission } from "../../comics/adapters/useComicForm";
 import { Deletion } from "../../comics/domain/deletion";
 import { useToast } from "../../context/ToastContext";
@@ -21,10 +22,8 @@ export function useComicEditing({ comics, onBatchSaved }: ComicEditingOptions) {
   const { handleSave } = useComicDataUpdates({ ...shared, ...selection, setTableData: setJsonData, setJsonData });
   const { selectedComic, isBatchMode, showEditModal, setShowEditModal } = selection;
 
-  const save = ({ comic, isLastInRun, appendsComments }: ComicSubmission) => {
-    handleSave(comic, isLastInRun, appendsComments);
-    if (isBatchMode) onBatchSaved();
-  };
+  const save = submitTo(handleSave, isBatchMode ? onBatchSaved : undefined);
+  const split = useCopySplitting(selection.handleRowClick);
   const sheet = showEditModal &&
     selectedComic && {
       mode: FORM_MODE.edit,
@@ -32,10 +31,20 @@ export function useComicEditing({ comics, onBatchSaved }: ComicEditingOptions) {
       initialComic: selectedComic,
       batchCount: isBatchMode ? selectedKeys.size : undefined,
       onSubmit: save,
+      onSplit: isBatchMode ? undefined : split,
       onClose: () => setShowEditModal(false),
     };
 
   return { ...selection, selectedKeys, sheet };
+}
+
+type HandleSave = ReturnType<typeof useComicDataUpdates>["handleSave"];
+
+function submitTo(handleSave: HandleSave, onSaved?: () => void) {
+  return ({ comic, isLastInRun, appendsComments }: ComicSubmission) => {
+    handleSave(comic, isLastInRun, appendsComments);
+    onSaved?.();
+  };
 }
 
 export function useComicDeletion(): (keys: ReadonlySet<string>) => void {

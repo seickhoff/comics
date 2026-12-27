@@ -24,7 +24,7 @@ export function useTableFiltering({ data, filters, useOrFiltering }: UseTableFil
       try {
         const regex = new RegExp(filterValue, "i");
         if (Array.isArray(val)) return val.some((v) => regex.test(String(v)));
-        return regex.test(String(val));
+        return regex.test(String(val ?? ""));
       } catch {
         return false;
       }

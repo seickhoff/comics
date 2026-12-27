@@ -14,6 +14,11 @@ const TOPICS: { title: string; items: { label: string; detail: string }[] }[] = 
           "Tap Add, turn on “Add a run of issues”, and enter the first and last issue with the month and year of the first. The date moves on a month with each issue.",
       },
       {
+        label: "Tell versions apart",
+        detail:
+          "Under Version, set how a copy was sold, its printing and its cover price. If a row holds copies that differ, open it and tap “Split off one copy”.",
+      },
+      {
         label: "Change many at once",
         detail: "Tap Select, choose the comics, then Edit. Only the fields you fill in are changed.",
       },

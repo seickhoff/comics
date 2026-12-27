@@ -4,9 +4,9 @@ import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test, type TestContext } from "node:test";
-import { createApp, createServices } from "../src/app.ts";
-import { readConfig } from "../src/config.ts";
-import { openDatabase } from "../src/database.ts";
+import { createApp, createUseCases } from "../src/composition.ts";
+import { readConfiguration } from "../src/infrastructure/configuration.ts";
+import { openDatabase } from "../src/infrastructure/persistence/database.ts";
 import { Authenticator } from "./authenticator.ts";
 
 const ORIGIN = "http://localhost:5181";
@@ -50,12 +50,13 @@ class Browser {
 
 async function start(t: TestContext) {
   const dataDir = mkdtempSync(join(tmpdir(), "comics-"));
-  const clock = { now: Date.now() };
-  const config = readConfig({ DATA_DIR: dataDir, APP_ORIGIN: ORIGIN, COOKIE_SECURE: "false" });
+  const time = { now: Date.now() };
+  const clock = { now: () => time.now };
+  const configuration = readConfiguration({ DATA_DIR: dataDir, APP_ORIGIN: ORIGIN });
   const db = openDatabase(dataDir);
-  const services = createServices(db, config, () => clock.now);
-  services.accounts.addFirstAdminInvite(ADMIN_TOKEN);
-  const server = createApp(services, config).listen(0, "127.0.0.1");
+  const services = createUseCases({ db, configuration, clock });
+  services.invitations.openForFirstAdmin(ADMIN_TOKEN);
+  const server = createApp(services, configuration).listen(0, "127.0.0.1");
   await new Promise((resolve) => server.once("listening", resolve));
   t.after(() => {
     server.close();
@@ -73,7 +74,7 @@ async function start(t: TestContext) {
     return { browser, phone: joined.phone, id: joined.body.id as string };
   };
   return {
-    clock,
+    clock: time,
     services,
     admin,
     adminPhone: phone,
@@ -90,7 +91,7 @@ test("the first invite makes an admin, works once, and is not added again", asyn
   const { admin, services, newBrowser } = await start(t);
   assert.equal((await admin.call("GET", "/api/me")).body.isAdmin, true);
   assert.equal((await newBrowser().join(ADMIN_TOKEN, "eve")).status, 410);
-  services.accounts.addFirstAdminInvite(ADMIN_TOKEN);
+  services.invitations.openForFirstAdmin(ADMIN_TOKEN);
   assert.equal((await newBrowser().call("GET", `/api/invites/${ADMIN_TOKEN}`)).status, 410);
 });
 
@@ -142,7 +143,7 @@ test("sessions slide while used and lapse when not", async (t) => {
 test("each person has one collection, and only they can reach it", async (t) => {
   const { admin, addMember, newBrowser } = await start(t);
   const ann = await addMember("ann");
-  assert.deepEqual((await ann.browser.call("GET", "/api/collection")).body, { revision: 0, document: null });
+  assert.deepEqual((await ann.browser.call("GET", "/api/collection")).body, { revision: 0 });
   await admin.call("PUT", "/api/collection", { baseRevision: 0, document: comics("Hulk") });
   await ann.browser.call("PUT", "/api/collection", { baseRevision: 0, document: comics("Batman") });
   assert.deepEqual((await admin.call("GET", "/api/collection")).body, { revision: 1, document: comics("Hulk") });
@@ -227,4 +228,9 @@ test("my own link adds a device; an admin's link replaces every device", async (
   assert.equal((await newBrowser().signIn(laptop)).status, 401);
   assert.equal((await newBrowser().signIn(ann.phone)).status, 401);
   assert.equal((await ann.browser.call("GET", "/api/me")).status, 401);
+});
+
+test("the session cookie is Secure exactly when the site is served over https", () => {
+  assert.equal(readConfiguration({ APP_ORIGIN: "https://comics.example" }).cookieSecure, true);
+  assert.equal(readConfiguration({ APP_ORIGIN: "http://localhost:5181" }).cookieSecure, false);
 });

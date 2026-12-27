@@ -1,0 +1,5 @@
+# Never uploaded by `railway up`.
+.data
+.env
+node_modules
+test

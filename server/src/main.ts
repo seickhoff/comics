@@ -1,19 +1,25 @@
-import { createApp, createServices } from "./app.ts";
-import { readConfig } from "./config.ts";
-import { openDatabase } from "./database.ts";
+import { createApp, createUseCases } from "./composition.ts";
+import { readConfiguration } from "./infrastructure/configuration.ts";
+import { openDatabase } from "./infrastructure/persistence/database.ts";
 
-const config = readConfig(process.env);
-const db = openDatabase(config.dataDir);
-const services = createServices(db, config);
-if (config.adminInviteToken) services.accounts.addFirstAdminInvite(config.adminInviteToken);
+const SHUTDOWN_SIGNALS = ["SIGTERM", "SIGINT"] as const;
 
-const server = createApp(services, config).listen(config.port, () => {
-  console.info(`Comics API listening on port ${config.port}`);
-});
+const configuration = readConfiguration(process.env);
+const db = openDatabase(configuration.dataDir);
+const useCases = createUseCases({ db, configuration, clock: Date });
+if (configuration.adminInviteToken) useCases.invitations.openForFirstAdmin(configuration.adminInviteToken);
 
-for (const signal of ["SIGTERM", "SIGINT"] as const) {
-  process.once(signal, () => {
-    server.close(() => db.close());
-    server.closeIdleConnections();
-  });
+const server = createApp(useCases, configuration).listen(configuration.port, announce);
+
+for (const signal of SHUTDOWN_SIGNALS) process.once(signal, shutDown);
+
+/** Express reports a failed start, such as a port already in use, through this same callback. */
+function announce(failure?: Error): void {
+  if (failure) throw failure;
+  console.info(`Comics API listening on port ${configuration.port}`);
+}
+
+function shutDown(): void {
+  server.close(() => db.close());
+  server.closeIdleConnections();
 }

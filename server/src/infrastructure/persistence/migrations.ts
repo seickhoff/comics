@@ -1,11 +1,5 @@
-import Database from "better-sqlite3";
-import { mkdirSync } from "node:fs";
-import { join } from "node:path";
-
-export type Db = Database.Database;
-
 /** Each entry moves the schema up one version. Never edit one that has shipped; add another. */
-const MIGRATIONS = [
+export const MIGRATIONS: readonly string[] = [
   `CREATE TABLE members (
      id TEXT PRIMARY KEY,
      name TEXT NOT NULL,
@@ -54,20 +48,3 @@ const MIGRATIONS = [
      updated_at INTEGER NOT NULL
    );`,
 ];
-
-export function openDatabase(dataDir: string): Db {
-  mkdirSync(dataDir, { recursive: true });
-  const db = new Database(join(dataDir, "comics.db"));
-  db.pragma("busy_timeout = 5000");
-  db.pragma("journal_mode = WAL");
-  db.pragma("foreign_keys = ON");
-  const version = db.pragma("user_version", { simple: true }) as number;
-  if (version > MIGRATIONS.length) throw new Error("comics.db was written by a newer version of this server");
-  for (let next = version; next < MIGRATIONS.length; next++) {
-    db.transaction(() => {
-      db.exec(MIGRATIONS[next]);
-      db.pragma(`user_version = ${next + 1}`);
-    }).immediate();
-  }
-  return db;
-}

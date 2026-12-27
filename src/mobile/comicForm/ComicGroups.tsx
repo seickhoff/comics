@@ -1,6 +1,7 @@
+import { isMonthNumber, MONTHS, monthText } from "../../comics/domain/months";
 import { GradeCode, GradeDescription } from "../../interfaces/ComicBook";
 import { Group, SwitchRow } from "../List";
-import { TextRow, type InputHints } from "./FieldRows";
+import { ChoiceRow, TextRow, type Choice, type InputHints } from "./FieldRows";
 import { NamesRow } from "./NamesRow";
 import type { ComicSheetForm } from "./useComicSheet";
 
@@ -13,7 +14,7 @@ interface GroupProps {
   form: ComicSheetForm;
 }
 
-type TextField = "title" | "publisher" | "volume" | "issue" | "month" | "year" | "type";
+type TextField = "title" | "publisher" | "volume" | "issue" | "year" | "type";
 
 interface ComicFieldProps extends GroupProps, InputHints {
   field: TextField;
@@ -51,7 +52,7 @@ export function IssueGroup({ form }: GroupProps) {
       {form.isRun && (
         <TextRow label="Last issue" value={form.endingIssue} onChange={form.setEndingIssue} inputMode="decimal" />
       )}
-      <ComicField form={form} field="month" label="Month" {...WHOLE_NUMBER} placeholder={form.emptyHint ?? "MM"} />
+      <MonthRow form={form} />
       <ComicField form={form} field="year" label="Year" {...WHOLE_NUMBER} placeholder={form.emptyHint ?? "YYYY"} />
       {form.isAdding && <SwitchRow label="Add a run of issues" checked={form.isRun} onChange={form.toggleRun} />}
     </Group>
@@ -89,23 +90,34 @@ function gradeName(description: string): string {
   return description.split(" (")[0];
 }
 
+const GRADES: Choice[] = Object.entries(GradeDescription).map(([code, description]) => ({
+  value: code,
+  label: `${code} – ${gradeName(description)}`,
+}));
+
 function ConditionRow({ form }: GroupProps) {
+  const noChange: Choice[] = form.isBatch ? [{ value: "", label: form.emptyHint ?? "" }] : [];
   return (
-    <label className="field-row">
-      <span className="field-row__label">Condition</span>
-      <select
-        className="field-row__input"
-        value={form.comic.condition || (form.isBatch ? "" : GradeCode.NM)}
-        onChange={(event) => form.handleChange("condition", event.target.value)}
-      >
-        {form.isBatch && <option value="">{form.emptyHint}</option>}
-        {Object.entries(GradeDescription).map(([code, description]) => (
-          <option key={code} value={code}>
-            {code} – {gradeName(description)}
-          </option>
-        ))}
-      </select>
-    </label>
+    <ChoiceRow
+      label="Condition"
+      value={form.comic.condition || (form.isBatch ? "" : GradeCode.NM)}
+      choices={[...noChange, ...GRADES]}
+      onChange={(condition) => form.handleChange("condition", condition)}
+    />
+  );
+}
+
+const MONTH_CHOICES: Choice[] = MONTHS.map((name, index) => ({ value: monthText(index + 1), label: name }));
+
+function MonthRow({ form }: GroupProps) {
+  const month = Number(form.comic.month);
+  return (
+    <ChoiceRow
+      label="Month"
+      value={isMonthNumber(month) ? monthText(month) : ""}
+      choices={[{ value: "", label: form.emptyHint ?? "None" }, ...MONTH_CHOICES]}
+      onChange={(chosen) => form.handleChange("month", chosen)}
+    />
   );
 }
 

@@ -59,10 +59,13 @@
   --text-base: 1rem;
   --text-lg: 1.08rem;
   --text-xl: 1.35rem;
+  /* A figure on a tile shrinks to stay on one line. */
+  --text-figure: min(var(--text-xl), 16cqi);
   --text-title: 1.85rem;
   --text-hero: 2.2rem;
   /* Safari zooms into any field with text smaller than this. */
   --text-input: 16px;
+  --word-gap: 0.28em;
   --tracking-tight: -0.02em;
   --weight-regular: 400;
   --weight-medium: 500;
@@ -87,7 +90,7 @@
   --back-height: 36px;
   --row-height: 48px;
   --field-height: 46px;
-  --field-label-width: 6.2rem;
+  --field-label-width: 5.2rem;
   --chip-height: 34px;
   --segment-height: 40px;
   --search-height: 42px;

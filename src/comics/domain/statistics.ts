@@ -70,12 +70,13 @@ function decadeOf(year: number): string {
 
 function findDuplicates(comics: readonly ComicBook[]) {
   return comics
-    .map(({ title, publisher, volume, issue, quantity }) => ({
-      title,
-      publisher: publisher || "",
-      volume: volume || "",
-      issue: issue || "",
-      count: Number(quantity),
+    .map((comic) => ({
+      comic,
+      title: comic.title,
+      publisher: comic.publisher || "",
+      volume: comic.volume || "",
+      issue: comic.issue || "",
+      count: Number(comic.quantity),
     }))
     .filter(({ count }) => count > 1)
     .sort((a, b) => b.count - a.count);

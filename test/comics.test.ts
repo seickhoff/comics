@@ -1,10 +1,18 @@
+import { getDefaultSettings } from "../src/config/defaultSettings";
 import { describe, expect, it } from "vitest";
 import { exportJson, withTimestamp } from "../src/collection/domain/exportFile";
 import { restoreDocument } from "../src/collection/domain/collectionDocument";
 import { comicDate, comicName, COPIES, describeCount, publisherLine } from "../src/comics/domain/comicFormat";
 import { Deletion } from "../src/comics/domain/deletion";
 import { decadeFilter, describeFilter, exactFilters } from "../src/comics/domain/filters";
-import { calculateHeatmapData, getBusiestMonth, getBusiestYear, yearsCovered } from "../src/comics/domain/heatmap";
+import {
+  calculateHeatmapData,
+  getBusiestMonth,
+  getBusiestYear,
+  glowLightness,
+  heatLightness,
+  yearsCovered,
+} from "../src/comics/domain/heatmap";
 import { rankCollection } from "../src/comics/domain/rankings";
 import { indexComics, searchComics } from "../src/comics/domain/search";
 import { calculateStatistics } from "../src/comics/domain/statistics";
@@ -74,7 +82,11 @@ describe("summing up", () => {
   });
   it("ranks the most valuable first and leaves out empty rankings", () => {
     const rankings = rankCollection(statistics);
-    expect(rankings.find(({ id }) => id === "valuable")?.items[0].label).toBe("Spider-Man #12");
+    expect(rankings.find(({ id }) => id === "valuable")?.items[0]).toMatchObject({
+      label: "Spider-Man",
+      labelEnd: "#12",
+      comic: spidey,
+    });
     expect(rankings.map(({ id }) => id)).not.toContain("artists");
     expect(rankings.find(({ id }) => id === "valuable")?.items).toHaveLength(2);
   });
@@ -86,6 +98,15 @@ describe("summing up", () => {
 describe("the heatmap", () => {
   const heatmap = calculateHeatmapData([spidey, spidey, batman, undated, comic({ month: "13" })]);
   it("counts only comics with a real date", () => expect([...heatmap.keys()].sort()).toEqual([1940, 1964]));
+  it("darkens busy months, and brightens them on a dark background", () => {
+    const settings = getDefaultSettings();
+    expect(heatLightness(1, settings)).toBeLessThan(heatLightness(0, settings));
+    expect(glowLightness(1, settings)).toBeGreaterThan(glowLightness(0, settings));
+  });
+  it("keeps quiet months visible on a dark background when the darkest shade is nearly black", () => {
+    const nearlyBlack = { ...getDefaultSettings(), heatmapColorLightnessMin: 5 };
+    expect(glowLightness(0, nearlyBlack)).toBeGreaterThan(nearlyBlack.heatmapColorLightnessMin);
+  });
   it("covers the empty years between", () => expect(yearsCovered(heatmap)).toHaveLength(25));
   it("knows its busiest times", () => {
     expect(getBusiestMonth(heatmap)).toEqual({ month: "May 1964", count: 2 });

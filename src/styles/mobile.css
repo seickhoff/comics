@@ -109,6 +109,11 @@ html[data-shell="ios"] body::before {
   color: var(--on-backdrop);
 }
 
+/* What is pinned brings its own space below. */
+.screen-bar[data-pinned] {
+  padding-bottom: 0;
+}
+
 .screen-bar__row {
   display: flex;
   align-items: center;
@@ -261,7 +266,7 @@ html[data-shell="ios"] body::before {
 }
 
 .ios .group__title {
-  margin: 0 var(--space-2) var(--space-3);
+  margin: 0 var(--space-6) var(--space-3);
   color: var(--on-backdrop);
   font-size: var(--text-lg);
   font-weight: var(--weight-semibold);
@@ -269,7 +274,7 @@ html[data-shell="ios"] body::before {
 
 .ios .group__note,
 .ios .sheet__note {
-  margin: var(--space-4) var(--space-2) 0;
+  margin: var(--space-4) var(--space-6) 0;
   color: var(--on-backdrop-soft);
   font-size: var(--text-sm);
 }
@@ -318,12 +323,31 @@ html[data-shell="ios"] body::before {
 
 .row__text {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   flex: 1;
   min-width: 0;
 }
 
 .row__label {
   overflow-wrap: anywhere;
+}
+
+/* One line that gives up its start before its end */
+
+.split-line {
+  display: flex;
+  gap: var(--word-gap);
+  min-width: 0;
+}
+
+.split-line__start {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.split-line__end {
+  flex: none;
 }
 
 .row__detail {
@@ -422,6 +446,22 @@ html[data-shell="ios"] body::before {
   text-align: right;
 }
 
+.ios .field-row__input {
+  text-overflow: ellipsis;
+}
+
+/* Safari keeps room for a suggestions button, which cuts off the text. Typing still brings the suggestions up. */
+.ios input::-webkit-list-button,
+.ios input::-webkit-calendar-picker-indicator {
+  display: none !important;
+}
+
+.field-row__caret {
+  flex: none;
+  margin-left: calc(var(--space-4) * -1);
+  color: var(--text-faint);
+}
+
 .ios select.field-row__input {
   text-align-last: right;
   appearance: none;
@@ -483,6 +523,11 @@ html[data-shell="ios"] body::before {
   background: var(--surface-flat);
   color: var(--text);
   font-size: var(--text-sm);
+}
+
+.ios .chip--accent {
+  color: var(--accent);
+  font-weight: var(--weight-semibold);
 }
 
 .ios .button {
@@ -592,8 +637,22 @@ html[data-shell="ios"] body::before {
   scrollbar-width: none;
 }
 
+.list-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--touch);
+}
+
+.ios .list-status__select {
+  min-height: var(--touch);
+  padding-left: var(--space-6);
+  color: var(--on-backdrop);
+  font-weight: var(--weight-semibold);
+}
+
 .ios .tally {
-  margin: var(--space-4) var(--space-1) 0;
+  margin: 0;
   color: var(--on-backdrop-soft);
   font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
@@ -601,6 +660,7 @@ html[data-shell="ios"] body::before {
 
 .comic-list {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
 }
 
@@ -640,12 +700,12 @@ html[data-shell="ios"] body::before {
 
 .comic-row__text {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   flex: 1;
   min-width: 0;
 }
 
 .comic-row__name {
-  overflow-wrap: anywhere;
   font-weight: var(--weight-semibold);
   line-height: 1.25;
 }
@@ -709,6 +769,7 @@ html[data-shell="ios"] body::before {
 }
 
 .ios .tile {
+  container-type: inline-size;
   padding: var(--space-5) var(--space-6);
 }
 
@@ -719,8 +780,8 @@ html[data-shell="ios"] body::before {
 }
 
 .ios .tile dd {
-  overflow-wrap: anywhere;
-  font-size: var(--text-xl);
+  font-size: var(--text-figure);
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
   font-weight: var(--weight-bold);
 }
@@ -763,10 +824,6 @@ html[data-shell="ios"] body::before {
   color: var(--on-heat);
   font-size: var(--text-xs);
   font-weight: var(--weight-semibold);
-}
-
-.ios .heatmap__cell[data-dark] {
-  color: var(--on-accent);
 }
 
 .heatmap__legend {
@@ -886,7 +943,7 @@ html[data-shell="ios"] body::before {
 }
 
 .ios .sheet__note {
-  margin: 0 var(--space-2) var(--space-6);
+  margin: 0 var(--space-6) var(--space-6);
 }
 
 @keyframes sheet-rise {

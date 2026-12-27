@@ -1,8 +1,9 @@
 import { memo, type MouseEvent } from "react";
 import { CheckCircle, Circle, Trash } from "@phosphor-icons/react";
-import { comicDate, comicName, formatDollars, publisherLine } from "../../comics/domain/comicFormat";
+import { comicDate, formatDollars, issueLabel, publisherLine } from "../../comics/domain/comicFormat";
 import type { ComicBook } from "../../interfaces/ComicBook";
 import { ICON_SIZE } from "../sizes.constants";
+import { SplitLine } from "../SplitLine";
 import { useSwipeToReveal } from "../useSwipeToReveal";
 
 export interface RowSelection {
@@ -62,12 +63,17 @@ function SelectionMark({ isSelected }: { isSelected: boolean }) {
 }
 
 function ComicFace({ comic }: { comic: ComicBook }) {
-  const details = [publisherLine(comic), comicDate(comic)].filter(Boolean).join(" · ");
+  const publisher = publisherLine(comic);
+  const date = comicDate(comic);
   return (
     <>
       <span className="comic-row__text">
-        <span className="comic-row__name">{comicName(comic) || "Untitled"}</span>
-        {details && <span className="comic-row__detail">{details}</span>}
+        <span className="comic-row__name">
+          <SplitLine start={comic.title || "Untitled"} end={issueLabel(comic)} />
+        </span>
+        <span className="comic-row__detail">
+          <SplitLine start={publisher} end={publisher && date ? `· ${date}` : date} />
+        </span>
       </span>
       <span className="comic-row__side">
         {comic.value && <span className="comic-row__value">{formatDollars(comic.value)}</span>}

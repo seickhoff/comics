@@ -1,29 +1,34 @@
 import { formatDollars } from "../../comics/domain/comicFormat";
-import type { Ranking } from "../../comics/domain/rankings";
+import type { RankedItem, Ranking } from "../../comics/domain/rankings";
 import type { CollectionStatistics } from "../../comics/domain/statistics";
 import { useAppContext } from "../../hooks/useAppContext";
 import { EmptyScreen } from "../EmptyCollection";
+import { faceOf } from "../faceOf";
 import { ButtonRow, Group, LinkRow } from "../List";
 import { ROUTE } from "../routes.constants";
 import { Screen } from "../Screen";
 import { Tile } from "../Tile";
 import { useRankings } from "../useRankings";
-import { useShowComics } from "../useShowComics";
+import { useOpenRankedItem } from "../useOpenRankedItem";
 
 const TOP_COUNT = 5;
 
 export function SummaryScreen({ onAdd }: { onAdd: () => void }) {
   const { jsonData } = useAppContext();
   const { statistics, rankings } = useRankings();
+  const { open, sheet } = useOpenRankedItem();
   if (jsonData.length === 0) return <EmptyScreen title="Summary" onAdd={onAdd} />;
 
   return (
-    <Screen title="Summary">
-      <Totals comicCount={jsonData.length} statistics={statistics} />
-      {rankings.map((ranking) => (
-        <TopRanking key={ranking.id} ranking={ranking} />
-      ))}
-    </Screen>
+    <>
+      <Screen title="Summary">
+        <Totals comicCount={jsonData.length} statistics={statistics} />
+        {rankings.map((ranking) => (
+          <TopRanking key={ranking.id} ranking={ranking} onOpen={open} />
+        ))}
+      </Screen>
+      {sheet}
+    </>
   );
 }
 
@@ -38,12 +43,16 @@ function Totals({ comicCount, statistics }: { comicCount: number; statistics: Co
   );
 }
 
-function TopRanking({ ranking: { id, title, items } }: { ranking: Ranking }) {
-  const showComics = useShowComics();
+interface TopRankingProps {
+  ranking: Ranking;
+  onOpen: (item: RankedItem) => void;
+}
+
+function TopRanking({ ranking: { id, title, items }, onOpen }: TopRankingProps) {
   return (
     <Group title={title}>
-      {items.slice(0, TOP_COUNT).map(({ filters, ...face }, index) => (
-        <ButtonRow key={index} {...face} onClick={() => showComics(filters)} />
+      {items.slice(0, TOP_COUNT).map((item, index) => (
+        <ButtonRow key={index} {...faceOf(item)} onClick={() => onOpen(item)} />
       ))}
       {items.length > TOP_COUNT && (
         <LinkRow to={`${ROUTE.summary}/${id}`} label="See all" value={items.length} tone="accent" />

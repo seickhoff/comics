@@ -512,9 +512,10 @@ export default function OverstreetReport({ comics, settings }: OverstreetProps) 
                   {idx > 0 && <div className="w-100 px-1" style={{ height: "1.25em" }}></div>}
                   {/* Title line - styled exactly like issue rows */}
                   <div
-                    className="d-flex align-items-center font-monospace text-nowrap w-100 px-1 line-hover"
+                    className="d-flex align-items-center font-monospace w-100 px-1 line-hover"
                     style={{
-                      height: "1.25em",
+                      minHeight: "1.25em",
+                      overflowWrap: "anywhere",
                       lineHeight: "1.25em",
                       fontWeight: "bold",
                     }}
@@ -523,9 +524,10 @@ export default function OverstreetReport({ comics, settings }: OverstreetProps) 
                   </div>
                   {/* Publisher/volume line - styled exactly like issue rows */}
                   <div
-                    className="d-flex align-items-center font-monospace text-nowrap w-100 px-1 line-hover"
+                    className="d-flex align-items-center font-monospace w-100 px-1 line-hover"
                     style={{
-                      height: "1.25em",
+                      minHeight: "1.25em",
+                      overflowWrap: "anywhere",
                       lineHeight: "1.25em",
                       color: "#666",
                     }}

@@ -1,14 +1,18 @@
 import type { ComicBook } from "../../interfaces/ComicBook";
-import { comicName, COPIES, describeCount, dollarsOf, formatDollars, ISSUES, publisherLine } from "./comicFormat";
+import { COPIES, describeCount, dollarsOf, formatDollars, issueLabel, ISSUES, publisherLine } from "./comicFormat";
 import { decadeFilter, exactFilters, type Filters } from "./filters";
 import type { CollectionStatistics, Tally } from "./statistics";
 
 export interface RankedItem {
   readonly label: string;
+  /** An issue number, which must stay readable however long the label is. */
+  readonly labelEnd?: string;
   readonly detail?: string;
   readonly value: string;
   /** Shows just this item's comics. */
   readonly filters: Filters;
+  /** Present when the item is one comic rather than a group of them. */
+  readonly comic?: ComicBook;
 }
 
 export interface Ranking {
@@ -36,11 +40,11 @@ export function rankCollection(statistics: CollectionStatistics): Ranking[] {
 }
 
 function rankByValue(comic: ComicBook): RankedItem {
-  return { ...describeIssue(comic), value: formatDollars(comic.value) };
+  return { ...describeIssue(comic), comic, value: formatDollars(comic.value) };
 }
 
-function rankDuplicate(copies: Issue & { count: number }): RankedItem {
-  return { ...describeIssue(copies), value: describeCount(copies.count, COPIES) };
+function rankDuplicate({ comic, ...copies }: Issue & { count: number; comic: ComicBook }): RankedItem {
+  return { ...describeIssue(copies), comic, value: describeCount(copies.count, COPIES) };
 }
 
 function rankTitle({ title, publisher, volume, count }: Series & { count: number }): RankedItem {
@@ -70,7 +74,8 @@ function rankDecade({ decade, count }: { decade: string; count: number }): Ranke
 
 function describeIssue({ title, publisher, volume, issue }: Issue): Omit<RankedItem, "value"> {
   return {
-    label: comicName({ title, issue }),
+    label: title,
+    labelEnd: issueLabel({ issue }),
     detail: publisherLine({ publisher, volume }),
     filters: exactFilters({ title, publisher, volume, issue }),
   };

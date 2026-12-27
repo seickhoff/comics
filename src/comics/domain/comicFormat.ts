@@ -18,7 +18,12 @@ export function totalDollars(comics: readonly ComicBook[]): number {
 
 /** "The Amazing Spider-Man #12" */
 export function comicName(comic: Pick<ComicBook, "title" | "issue">): string {
-  return comic.issue ? `${comic.title} #${comic.issue}` : comic.title;
+  return [comic.title, issueLabel(comic)].filter(Boolean).join(" ");
+}
+
+/** "#12", or nothing for a comic without a number. */
+export function issueLabel({ issue }: Pick<ComicBook, "issue">): string {
+  return issue ? `#${issue}` : "";
 }
 
 /** "Marvel, v1" */

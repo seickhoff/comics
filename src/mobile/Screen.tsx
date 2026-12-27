@@ -17,7 +17,7 @@ interface ScreenProps {
 export function Screen({ title, back, actions, pinned, children }: ScreenProps) {
   return (
     <>
-      <header className="screen-bar">
+      <header className="screen-bar" data-pinned={pinned ? true : undefined}>
         {back && (
           <Link to={back.to} className="screen-bar__back">
             <CaretLeft size={ICON_SIZE.button} weight="bold" aria-hidden="true" />

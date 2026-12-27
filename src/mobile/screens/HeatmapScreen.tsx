@@ -6,14 +6,14 @@ import {
   getBusiestMonth,
   getBusiestYear,
   getMaxCount,
-  heatColor,
   yearsCovered,
   type HeatmapData,
 } from "../../comics/domain/heatmap";
 import { MONTHS, monthText } from "../../comics/domain/months";
 import { useAppContext } from "../../hooks/useAppContext";
 import { EmptyScreen } from "../EmptyCollection";
-import { HEATMAP_LEGEND, WHITE_TEXT_FROM } from "../heatmap.constants";
+import { HEATMAP_LEGEND } from "../heatmap.constants";
+import { heatStyle } from "../heatStyle";
 import { Screen } from "../Screen";
 import { Tile } from "../Tile";
 import { useShowComics } from "../useShowComics";
@@ -98,8 +98,7 @@ function MonthCell({ month, count, intensity }: MonthCellProps) {
     <button
       type="button"
       className="heatmap__cell"
-      data-dark={intensity > WHITE_TEXT_FROM || undefined}
-      style={{ backgroundColor: heatColor(intensity, settings) }}
+      style={heatStyle(intensity, settings)}
       aria-label={`${month.name} ${month.year}: ${describeCount(count, COMICS)}`}
       onClick={() => showComics(exactFilters({ year: String(month.year), month: monthText(month.number) }))}
     >
@@ -114,7 +113,7 @@ function Legend() {
     <div className="heatmap__legend">
       Fewer
       {HEATMAP_LEGEND.map((intensity) => (
-        <span key={intensity} style={{ backgroundColor: heatColor(intensity, settings) }} />
+        <span key={intensity} style={heatStyle(intensity, settings)} />
       ))}
       More
     </div>

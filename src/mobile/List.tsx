@@ -2,6 +2,7 @@ import { ReactNode } from "react";
 import { CaretRight } from "@phosphor-icons/react";
 import { Link } from "react-router-dom";
 import { ICON_SIZE } from "./sizes.constants";
+import { SplitLine } from "./SplitLine";
 
 /** A titled group of rows on one card, as in the iPhone's Settings. */
 export function Group({ title, note, children }: { title?: string; note?: string; children: ReactNode }) {
@@ -17,12 +18,14 @@ export function Group({ title, note, children }: { title?: string; note?: string
 interface RowProps {
   icon?: ReactNode;
   label: ReactNode;
+  /** Always shown in full. The label is then cut short to keep both on one line. */
+  labelEnd?: ReactNode;
   detail?: ReactNode;
   value?: ReactNode;
   tone?: "danger" | "accent";
 }
 
-function RowFace({ icon, label, detail, value }: RowProps) {
+function RowFace({ icon, label, labelEnd, detail, value }: RowProps) {
   return (
     <>
       {icon && (
@@ -31,7 +34,7 @@ function RowFace({ icon, label, detail, value }: RowProps) {
         </span>
       )}
       <span className="row__text">
-        <span className="row__label">{label}</span>
+        <span className="row__label">{labelEnd ? <SplitLine start={label} end={labelEnd} /> : label}</span>
         {detail && <span className="row__detail">{detail}</span>}
       </span>
       {value !== undefined && <span className="row__value">{value}</span>}

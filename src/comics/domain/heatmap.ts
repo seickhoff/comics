@@ -2,6 +2,9 @@ import type { ComicBook } from "../../interfaces/ComicBook";
 import type { AppSettings } from "../../interfaces/Settings";
 import { isMonthNumber, MONTHS } from "./months";
 
+/** Any darker, and a month with one comic looks empty on a dark background. */
+const DIMMEST_GLOW = 35;
+
 /** How many comics came out in each month of each year. */
 export type HeatmapData = Map<number, Map<number, number>>;
 
@@ -53,8 +56,22 @@ export function getBusiestYear(heatmap: HeatmapData): BusiestYear | undefined {
 
 /** From light to dark as the count nears the busiest month's. */
 export function heatColor(intensity: number, settings: AppSettings): string {
+  return heatShade(heatLightness(intensity, settings), settings);
+}
+
+export function heatLightness(intensity: number, settings: AppSettings): number {
   const { heatmapColorLightnessMin: darkest, heatmapColorLightnessMax: lightest } = settings;
-  const lightness = lightest - intensity * (lightest - darkest);
+  return lightest - intensity * (lightest - darkest);
+}
+
+/** The reverse for dark backgrounds, where the busiest month should glow and the quietest still be visible. */
+export function glowLightness(intensity: number, settings: AppSettings): number {
+  const dimmest = Math.max(settings.heatmapColorLightnessMin, DIMMEST_GLOW);
+  const brightest = Math.max(settings.heatmapColorLightnessMax, dimmest);
+  return dimmest + intensity * (brightest - dimmest);
+}
+
+export function heatShade(lightness: number, settings: AppSettings): string {
   return `hsl(${settings.heatmapColorHue}, ${settings.heatmapColorSaturation}, ${lightness}%)`;
 }
 

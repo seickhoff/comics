@@ -41,12 +41,7 @@ function ComicsList({ isSelecting, setIsSelecting }: Omit<ComicsScreenProps, "on
     </button>
   );
   const listActions = (
-    <ListActions
-      list={list}
-      onFilter={() => setOpenSheet(SHEET.filter)}
-      onSort={() => setOpenSheet(SHEET.sort)}
-      onSelect={() => setIsSelecting(true)}
-    />
+    <ListActions list={list} onFilter={() => setOpenSheet(SHEET.filter)} onSort={() => setOpenSheet(SHEET.sort)} />
   );
 
   return (
@@ -54,7 +49,7 @@ function ComicsList({ isSelecting, setIsSelecting }: Omit<ComicsScreenProps, "on
       <Screen
         title={isSelecting ? `${editing.selectedKeys.size} selected` : "Comics"}
         actions={isSelecting ? doneButton : listActions}
-        pinned={<ListHeader list={list} />}
+        pinned={<ListHeader list={list} onSelect={isSelecting ? undefined : () => setIsSelecting(true)} />}
       >
         <ComicRows list={list} editing={editing} isSelecting={isSelecting} />
       </Screen>

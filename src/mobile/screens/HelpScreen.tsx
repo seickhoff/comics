@@ -25,7 +25,10 @@ const TOPICS: { title: string; items: { label: string; detail: string }[] }[] = 
       { label: "Search", detail: "Type any words, in any order: “spider 12 marvel”." },
       { label: "Filter", detail: "The funnel filters by field. Tap a filter's chip to remove it." },
       { label: "Sort", detail: "Sort by several fields at once. The first one you tap comes first." },
-      { label: "Explore", detail: "Tap anything in Summary or Heatmap to see just those comics." },
+      {
+        label: "Explore",
+        detail: "Tap a comic in Summary to open it. Tap anything else in Summary or Heatmap to see just those comics.",
+      },
     ],
   },
   {

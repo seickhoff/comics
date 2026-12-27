@@ -1,6 +1,6 @@
 import { ArrowsDownUp, FunnelSimple, MagnifyingGlass, X, XCircle } from "@phosphor-icons/react";
 import { COMICS, describeCount, formatDollars, totalDollars } from "../../comics/domain/comicFormat";
-import { describeFilter } from "../../comics/domain/filters";
+import { describeFilter, NO_FILTERS } from "../../comics/domain/filters";
 import { useAppContext } from "../../hooks/useAppContext";
 import type { ColumnKey } from "../../interfaces/ComicBook";
 import { KEY } from "../keys.constants";
@@ -11,10 +11,9 @@ interface ListActionsProps {
   list: ComicList;
   onFilter: () => void;
   onSort: () => void;
-  onSelect: () => void;
 }
 
-export function ListActions({ list, onFilter, onSort, onSelect }: ListActionsProps) {
+export function ListActions({ list, onFilter, onSort }: ListActionsProps) {
   return (
     <>
       <button
@@ -35,22 +34,32 @@ export function ListActions({ list, onFilter, onSort, onSelect }: ListActionsPro
       >
         <ArrowsDownUp size={ICON_SIZE.button} weight="bold" />
       </button>
-      <button type="button" className="bar-button" onClick={onSelect}>
-        Select
-      </button>
     </>
   );
 }
 
+interface ListHeaderProps {
+  list: ComicList;
+  /** Absent while already choosing comics. */
+  onSelect?: () => void;
+}
+
 /** Search, the filters in use, and what the list adds up to. */
-export function ListHeader({ list }: { list: ComicList }) {
+export function ListHeader({ list, onSelect }: ListHeaderProps) {
   return (
     <>
       <SearchField search={list.search} onChange={list.setSearch} />
       {list.filterKeys.length > 0 && <FilterChips filterKeys={list.filterKeys} />}
-      <p className="tally">
-        {describeCount(list.comics.length, COMICS)} · {formatDollars(totalDollars(list.comics))}
-      </p>
+      <div className="list-status">
+        <p className="tally">
+          {describeCount(list.comics.length, COMICS)} · {formatDollars(totalDollars(list.comics))}
+        </p>
+        {onSelect && (
+          <button type="button" className="list-status__select" onClick={onSelect}>
+            Select
+          </button>
+        )}
+      </div>
     </>
   );
 }
@@ -84,6 +93,11 @@ function FilterChips({ filterKeys }: { filterKeys: ColumnKey[] }) {
   const labelOf = (key: ColumnKey) => mobileColumns.find((column) => column.key === key)?.label;
   return (
     <div className="filter-chips">
+      {filterKeys.length > 1 && (
+        <button type="button" className="chip chip--accent" onClick={() => setFilters(NO_FILTERS)}>
+          Clear all
+        </button>
+      )}
       {filterKeys.map((key) => (
         <button
           key={key}

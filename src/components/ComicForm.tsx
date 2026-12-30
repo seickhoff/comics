@@ -1,8 +1,8 @@
 import { Form, Button, Row, Col } from "react-bootstrap";
-import Select from "react-select/creatable";
 import { ComicBook, GradeCode, GradeDescription } from "../interfaces/ComicBook";
 import { ComicFormOptions, useComicForm } from "../comics/adapters/useComicForm";
 import { BATCH_MARKERS } from "../config/constants";
+import { NamesSelect } from "./NamesSelect";
 import { VersionFields } from "./VersionFields";
 
 interface ComicFormProps extends Omit<ComicFormOptions, "onSubmit"> {
@@ -258,15 +258,13 @@ export function ComicForm({
         {/* Writers */}
         <Col lg={6}>
           <Form.Label>Writers</Form.Label>
-          <Select
-            isMulti
-            isClearable
-            options={[
-              ...(isBatchMode ? [{ value: BATCH_MARKERS.CLEAR_FIELD, label: "⚠️ Clear All Writers" }] : []),
-              ...writerOptions.map((w) => ({ value: w, label: w })),
-            ]}
-            value={(comic.writer || []).map((w) => ({ value: w, label: w }))}
-            onChange={(selected) => handleChange("writer", selected ? selected.map((s) => s.value) : [])}
+          <NamesSelect
+            names={comic.writer || []}
+            suggestions={writerOptions}
+            onChange={(names) => handleChange("writer", names)}
+            leadingOption={
+              isBatchMode ? { value: BATCH_MARKERS.CLEAR_FIELD, label: "⚠️ Clear All Writers" } : undefined
+            }
             placeholder={isBatchMode ? "No change (leave as is)" : "Select writers..."}
           />
           {isBatchMode && (
@@ -279,15 +277,13 @@ export function ComicForm({
         {/* Artists */}
         <Col lg={6}>
           <Form.Label>Artists</Form.Label>
-          <Select
-            isMulti
-            isClearable
-            options={[
-              ...(isBatchMode ? [{ value: BATCH_MARKERS.CLEAR_FIELD, label: "⚠️ Clear All Artists" }] : []),
-              ...artistOptions.map((a) => ({ value: a, label: a })),
-            ]}
-            value={(comic.artist || []).map((a) => ({ value: a, label: a }))}
-            onChange={(selected) => handleChange("artist", selected ? selected.map((s) => s.value) : [])}
+          <NamesSelect
+            names={comic.artist || []}
+            suggestions={artistOptions}
+            onChange={(names) => handleChange("artist", names)}
+            leadingOption={
+              isBatchMode ? { value: BATCH_MARKERS.CLEAR_FIELD, label: "⚠️ Clear All Artists" } : undefined
+            }
             placeholder={isBatchMode ? "No change (leave as is)" : "Select artists..."}
           />
           {isBatchMode && (

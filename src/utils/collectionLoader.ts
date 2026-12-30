@@ -1,3 +1,4 @@
+import { naturalNames } from "../comics/domain/personName";
 import { ComicBook, ColumnConfig, ColumnKey } from "../interfaces/ComicBook";
 import { AppSettings, SortConfig } from "../interfaces/Settings";
 import { normalizeComicBook } from "./normalizeComicBook";
@@ -43,6 +44,12 @@ export interface LoadCollectionResult {
   error?: string;
 }
 
+/** Files may hold names as "Colan, Gene", but the collection keeps them as "Gene Colan". */
+function importComic(raw: Partial<ComicBook>): ComicBook {
+  const comic = normalizeComicBook(raw);
+  return { ...comic, writer: naturalNames(comic.writer ?? []), artist: naturalNames(comic.artist ?? []) };
+}
+
 /**
  * Load collection data from parsed JSON
  * Handles both new ExportFormat and legacy array format
@@ -56,7 +63,7 @@ export function loadCollectionData(
     // Check if it's the new format or legacy format
     if (isExportFormat(rawData)) {
       // New format: restore all app context settings
-      const normalized = rawData.comics.map(normalizeComicBook);
+      const normalized = rawData.comics.map(importComic);
       const sorted = sortComics(normalized);
       setters.setJsonData(sorted);
 
@@ -102,7 +109,7 @@ export function loadCollectionData(
       if (!Array.isArray(rawData)) {
         return { success: false, count: 0, error: "That JSON is not a comic collection." };
       }
-      const normalized = rawData.map(normalizeComicBook);
+      const normalized = rawData.map(importComic);
       const sorted = sortComics(normalized);
       setters.setJsonData(sorted);
 

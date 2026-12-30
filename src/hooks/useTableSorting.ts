@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { sortName } from "../comics/domain/personName";
 import { ComicBook } from "../interfaces/ComicBook";
 import { normalizeTitle } from "../utils/comicSorting";
 
@@ -74,6 +75,9 @@ export function useTableSorting({ tableId, data, tableSortConfig, setTableSortCo
         aValue = normalizeTitle(String(aValue));
         bValue = normalizeTitle(String(bValue));
       }
+
+      if (Array.isArray(aValue)) aValue = aValue.map(sortName);
+      if (Array.isArray(bValue)) bValue = bValue.map(sortName);
 
       // Check if both values are actually numeric (not empty strings)
       const aStr = String(aValue).trim();

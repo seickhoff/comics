@@ -506,7 +506,30 @@ html[data-shell="ios"] body::before {
   text-align: left;
 }
 
-.ios .names-row .row-item {
+.name-list {
+  max-height: var(--name-list-height);
+  margin: 0 calc(var(--space-6) * -1);
+  border-top: var(--hairline) solid var(--line);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+}
+
+.name-list__option + .name-list__option {
+  border-top: var(--hairline) solid var(--line);
+}
+
+.ios .name-list__option[aria-selected="true"] {
+  background: var(--line);
+}
+
+/* Room to bring the last field to the top, above the keyboard. */
+.sheet__content:has(.name-list)::after {
+  content: "";
+  display: block;
+  height: var(--keyboard-room);
+}
+
+.ios .names-row > .row-item {
   margin: 0 calc(var(--space-6) * -1);
   width: calc(100% + var(--space-8));
 }

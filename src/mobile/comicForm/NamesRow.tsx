@@ -1,15 +1,10 @@
-import { useId, useState, type ChangeEvent, type KeyboardEvent } from "react";
 import { X } from "@phosphor-icons/react";
 import { BATCH_MARKERS } from "../../config/constants";
-import { KEY } from "../keys.constants";
 import { SwitchRow } from "../List";
 import { ICON_SIZE } from "../sizes.constants";
-import { Suggestions } from "./FieldRows";
+import { NameInput } from "./NameInput";
 
 const CLEAR = BATCH_MARKERS.CLEAR_FIELD;
-const SEPARATOR = ",";
-/** What Safari calls choosing a suggestion. Other browsers give it no name at all. */
-const PICKED_SUGGESTION = "insertReplacementText";
 
 interface NamesRowProps {
   label: string;
@@ -31,7 +26,7 @@ export function NamesRow({ label, names, onChange, suggestions, isBatch }: Names
           <NameInput
             label={`Add ${label.toLowerCase()}`}
             placeholder={isBatch && names.length === 0 ? "No change" : "Add a name"}
-            suggestions={suggestions.filter((name) => !names.includes(name))}
+            names={{ known: suggestions, chosen: names }}
             onAdd={(name) => !names.includes(name) && onChange([...names, name])}
           />
         </>
@@ -65,58 +60,4 @@ function NameChips({ names, onChange }: Pick<NamesRowProps, "names" | "onChange"
       </span>
     )
   );
-}
-
-interface NameInputProps {
-  label: string;
-  placeholder: string;
-  suggestions: string[];
-  onAdd: (name: string) => void;
-}
-
-/** A name is added by return, by a comma, by picking a suggestion, or by moving on. */
-function NameInput({ label, placeholder, suggestions, onAdd }: NameInputProps) {
-  const listId = useId();
-  const [typed, setTyped] = useState("");
-
-  const finish = (text: string) => {
-    const name = text.replaceAll(SEPARATOR, "").trim();
-    if (name) onAdd(name);
-    setTyped("");
-  };
-  const onChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const text = event.target.value;
-    const isFinished = text.includes(SEPARATOR) || (wasPicked(event) && suggestions.includes(text));
-    if (isFinished) finish(text);
-    else setTyped(text);
-  };
-  const onKeyDown = (event: KeyboardEvent) => {
-    if (event.key !== KEY.enter || !typed.trim()) return;
-    event.preventDefault();
-    finish(typed);
-  };
-
-  return (
-    <>
-      <input
-        className="names-row__input"
-        aria-label={label}
-        value={typed}
-        list={listId}
-        placeholder={placeholder}
-        autoCapitalize="words"
-        autoComplete="off"
-        onChange={onChange}
-        onKeyDown={onKeyDown}
-        onBlur={() => finish(typed)}
-      />
-      <Suggestions id={listId} options={suggestions} />
-    </>
-  );
-}
-
-/** Choosing a suggestion replaces the text in one go, where typing "Stan Lee" passes through "Stan". */
-function wasPicked(event: ChangeEvent<HTMLInputElement>): boolean {
-  const { inputType } = event.nativeEvent as InputEvent;
-  return !inputType || inputType === PICKED_SUGGESTION;
 }

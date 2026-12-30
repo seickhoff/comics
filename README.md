@@ -27,6 +27,7 @@ A web app for organizing a comic book collection, with a desktop layout and an i
 - **Multi-Column Sorting**: Intelligent sorting that handles titles with "The" prefix
 - **Versions**: Record how a copy was sold (newsstand or direct), its printing and its cover price, and split mixed copies into their own rows
 - **Auto-Complete**: Field suggestions based on your existing collection
+- **Names**: Writers and artists are kept as "Gene Colan" and sorted by last name. "Colan, Gene" is turned around when it is typed or imported
 
 ### Batch Operations
 

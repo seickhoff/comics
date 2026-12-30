@@ -1,5 +1,6 @@
 import type { ComicBook } from "../../interfaces/ComicBook";
 import { dollarsOf, totalDollars } from "./comicFormat";
+import { compareNames } from "./personName";
 
 export interface Tally {
   readonly name: string;
@@ -27,8 +28,8 @@ export function calculateStatistics(comics: readonly ComicBook[]) {
     totalTitles: allTitlesByCount.length,
     allValuableComics: [...comics].sort((a, b) => dollarsOf(b) - dollarsOf(a)),
     allTitlesByCount,
-    allWriters: tally(comics.flatMap((comic) => comic.writer ?? [])),
-    allArtists: tally(comics.flatMap((comic) => comic.artist ?? [])),
+    allWriters: tallyPeople(comics.flatMap((comic) => comic.writer ?? [])),
+    allArtists: tallyPeople(comics.flatMap((comic) => comic.artist ?? [])),
     allPublishers: tally(comics.map((comic) => comic.publisher)),
     conditionBreakdown: tallyConditions(comics),
     comicsByDecade: tallyDecades(comics),
@@ -41,6 +42,11 @@ function tally(names: readonly string[]): Tally[] {
   const counts = new Map<string, number>();
   names.filter(Boolean).forEach((name) => counts.set(name, (counts.get(name) ?? 0) + 1));
   return [...counts].map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count);
+}
+
+/** People who appear equally often go by last name. */
+function tallyPeople(names: readonly string[]): Tally[] {
+  return tally(names).sort((a, b) => b.count - a.count || compareNames(a.name, b.name));
 }
 
 /** Two series can share a name, so publisher and volume tell them apart. */

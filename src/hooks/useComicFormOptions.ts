@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { COMIC_TYPES } from "../comics/domain/comicTypes";
+import { compareNames } from "../comics/domain/personName";
 import { ComicBook } from "../interfaces/ComicBook";
 
 /**
@@ -31,8 +32,8 @@ export function useComicFormOptions(existingComics: ComicBook[]) {
     () => [...new Set([...COMIC_TYPES, ...getUniqueValues(existingComics, "type")])],
     [existingComics]
   );
-  const writerOptions = useMemo(() => getUniqueValues(existingComics, "writer"), [existingComics]);
-  const artistOptions = useMemo(() => getUniqueValues(existingComics, "artist"), [existingComics]);
+  const writerOptions = useMemo(() => getUniqueValues(existingComics, "writer").sort(compareNames), [existingComics]);
+  const artistOptions = useMemo(() => getUniqueValues(existingComics, "artist").sort(compareNames), [existingComics]);
 
   return {
     titleOptions,

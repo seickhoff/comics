@@ -63,7 +63,7 @@ export function ChoiceRow({ label, value, choices, onChange }: ChoiceRowProps) {
   );
 }
 
-export function Suggestions({ id, options }: { id: string; options: string[] }) {
+function Suggestions({ id, options }: { id: string; options: string[] }) {
   return (
     <datalist id={id}>
       {options.map((option) => (

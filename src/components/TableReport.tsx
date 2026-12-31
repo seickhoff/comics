@@ -11,6 +11,8 @@ import { useTableSelection } from "../hooks/useTableSelection";
 import { useComicDataUpdates } from "../hooks/useComicDataUpdates";
 import { COLUMN_ALIGNMENT } from "../config/constants";
 import { useCopySplitting } from "../comics/adapters/useCopySplitting";
+import { columnValue } from "../comics/domain/columnValue";
+import { describeCredits, isCreditSection } from "../comics/domain/credits";
 import { coverPriceLabel } from "../comics/domain/version";
 
 export type TableReportProps = {
@@ -248,7 +250,9 @@ export const TableReport = ({ tableId }: TableReportProps) => {
                   {isSelected ? "✓" : ""}
                 </td>
                 {visibleColumns.map((col) => {
-                  let value = row[col.key];
+                  let value = isCreditSection(col.key)
+                    ? describeCredits(row.creators ?? [], col.key)
+                    : columnValue(row, col.key);
 
                   // Format money column
                   if (col.key === "value" && typeof value === "string") {

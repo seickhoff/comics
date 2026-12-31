@@ -1,3 +1,5 @@
+import type { Credit } from "../comics/domain/credits";
+
 export interface ComicBook {
   uuid: string;
   title: string;
@@ -18,9 +20,11 @@ export interface ComicBook {
   coverPrice?: string;
   /** Present whenever there is a cover price. */
   coverCurrency?: string;
-  writer?: string[];
-  artist?: string[];
+  /** Everyone credited, with what they did. */
+  creators?: Credit[];
   comments?: string;
+  /** The Grand Comics Database issue whose cover this comic shows. */
+  coverId?: string;
 }
 
 export enum GradeCode {
@@ -62,6 +66,8 @@ export type ColumnKey =
   | "coverCurrency"
   | "writer"
   | "artist"
+  | "coverArtist"
+  | "otherCredit"
   | "comments";
 
 export type ColumnConfig = {

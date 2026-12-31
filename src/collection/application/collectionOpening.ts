@@ -1,5 +1,5 @@
 import type { WakeUpCall } from "../../shared/application/wakeUpCall";
-import { fingerprint, restoreDocument, type CollectionDocument } from "../domain/collectionDocument";
+import { fingerprint, isOlderFormat, restoreDocument, type CollectionDocument } from "../domain/collectionDocument";
 import type { CollectionServer, DraftStore } from "./ports";
 
 export interface OpenedCollection {
@@ -12,7 +12,7 @@ export interface OpenedCollection {
 
 export interface Opening {
   readonly collection: OpenedCollection;
-  /** Edits waiting here were older than the saved collection, so they could not be kept. */
+  /** Edits waiting here were older than the saved collection, or from an older version of the app, so they could not be kept. */
   readonly droppedEdits: boolean;
 }
 
@@ -34,7 +34,7 @@ export class CollectionOpening {
     const { drafts, server, wakeUpCall } = this.#deps;
     const { revision, document } = await wakeUpCall.place(() => server.load());
     const draft = drafts.find(memberId);
-    if (draft?.baseRevision === revision) {
+    if (draft?.baseRevision === revision && !isOlderFormat(draft.document, document)) {
       const edited = restoreDocument(draft.document);
       return { collection: { memberId, revision, document: edited, hasUnsavedEdits: true }, droppedEdits: false };
     }

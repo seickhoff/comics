@@ -1,4 +1,4 @@
-import { naturalNames } from "../comics/domain/personName";
+import { naturalCredits } from "../comics/domain/credits";
 import { ComicBook, ColumnConfig, ColumnKey } from "../interfaces/ComicBook";
 import { AppSettings, SortConfig } from "../interfaces/Settings";
 import { normalizeComicBook } from "./normalizeComicBook";
@@ -47,7 +47,7 @@ export interface LoadCollectionResult {
 /** Files may hold names as "Colan, Gene", but the collection keeps them as "Gene Colan". */
 function importComic(raw: Partial<ComicBook>): ComicBook {
   const comic = normalizeComicBook(raw);
-  return { ...comic, writer: naturalNames(comic.writer ?? []), artist: naturalNames(comic.artist ?? []) };
+  return { ...comic, creators: naturalCredits(comic.creators ?? []) };
 }
 
 /**

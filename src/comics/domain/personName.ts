@@ -13,11 +13,6 @@ export function naturalName(name: string): string {
   return isOnePerson ? [first, last, ...suffixes].filter(Boolean).join(" ") : tidy(name);
 }
 
-/** Each person once, by their natural name. */
-export function naturalNames(names: readonly string[]): string[] {
-  return [...new Set(names.map(naturalName).filter(Boolean))];
-}
-
 /** A name as it is filed: "John Romita Jr." becomes "Romita, John, Jr.". */
 export function sortName(name: string): string {
   const words = naturalName(name).split(SPACES);

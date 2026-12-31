@@ -4,6 +4,7 @@ import { useAppContext } from "../hooks/useAppContext";
 import { ComicBook } from "../interfaces/ComicBook";
 import { SUMMARY_CONFIG } from "../config/constants";
 import { calculateStatistics } from "../comics/domain/statistics";
+import { CreatorsCard } from "../components/CreatorsCard";
 import { EmptyState } from "../components/EmptyState";
 
 export function Summary() {
@@ -90,6 +91,7 @@ export function Summary() {
       volume: "volume",
       writer: "writer",
       artist: "artist",
+      coverArtist: "coverArtist",
       condition: "condition",
       decade: "year",
     };
@@ -309,67 +311,25 @@ export function Summary() {
             </Col>
           </Row>
 
-          {/* Writers and Artists */}
+          {/* Creators */}
           <Row className="g-4 mb-4">
-            <Col xs={12} lg={6}>
-              <Card className="h-100">
-                <Card.Header>
-                  <h5 className="mb-0">Writers</h5>
-                </Card.Header>
-                <Card.Body style={{ maxHeight: settings.summaryMaxListHeight, overflowY: "auto" }}>
-                  <ListGroup variant="flush">
-                    {stats.allWriters.map((item, index) => (
-                      <ListGroup.Item
-                        key={index}
-                        className="d-flex justify-content-between align-items-center"
-                        style={{ cursor: "pointer" }}
-                        onClick={() => handleItemClick("writer", item.name)}
-                      >
-                        <span>
-                          <Badge bg="secondary" className="me-2">
-                            {index + 1}
-                          </Badge>
-                          {item.name}
-                        </span>
-                        <Badge bg="light" text="dark" className="border">
-                          {item.count} comics
-                        </Badge>
-                      </ListGroup.Item>
-                    ))}
-                  </ListGroup>
-                </Card.Body>
-              </Card>
-            </Col>
-
-            <Col xs={12} lg={6}>
-              <Card className="h-100">
-                <Card.Header>
-                  <h5 className="mb-0">Artists</h5>
-                </Card.Header>
-                <Card.Body style={{ maxHeight: settings.summaryMaxListHeight, overflowY: "auto" }}>
-                  <ListGroup variant="flush">
-                    {stats.allArtists.map((item, index) => (
-                      <ListGroup.Item
-                        key={index}
-                        className="d-flex justify-content-between align-items-center"
-                        style={{ cursor: "pointer" }}
-                        onClick={() => handleItemClick("artist", item.name)}
-                      >
-                        <span>
-                          <Badge bg="secondary" className="me-2">
-                            {index + 1}
-                          </Badge>
-                          {item.name}
-                        </span>
-                        <Badge bg="light" text="dark" className="border">
-                          {item.count} comics
-                        </Badge>
-                      </ListGroup.Item>
-                    ))}
-                  </ListGroup>
-                </Card.Body>
-              </Card>
-            </Col>
+            <CreatorsCard
+              title="Writers"
+              people={stats.allWriters}
+              onOpen={(name) => handleItemClick("writer", name)}
+            />
+            <CreatorsCard
+              title="Artists"
+              people={stats.allArtists}
+              onOpen={(name) => handleItemClick("artist", name)}
+            />
+            {stats.allCoverArtists.length > 0 && (
+              <CreatorsCard
+                title="Cover Artists"
+                people={stats.allCoverArtists}
+                onOpen={(name) => handleItemClick("coverArtist", name)}
+              />
+            )}
           </Row>
 
           {/* Publishers and Conditions */}

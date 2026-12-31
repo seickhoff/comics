@@ -4,6 +4,7 @@ import { useComicFormOptions } from "../../hooks/useComicFormOptions";
 import type { ComicBook } from "../../interfaces/ComicBook";
 import { calculateBulkAddCount, generateBulkComics } from "../../utils/bulkComicGenerator";
 import { getEmptyComic } from "../../utils/comicDefaults";
+import type { Credit } from "../domain/credits";
 import { canSplit } from "../domain/splitting";
 
 export const FORM_MODE = { add: "add", edit: "edit" } as const;
@@ -24,7 +25,7 @@ export interface ComicFormOptions {
   readonly onSubmit: (submission: ComicSubmission) => void;
 }
 
-type FieldValue = string | string[] | number;
+type FieldValue = string | number | Credit[];
 
 const NOTICE = {
   added: { title: "Comic Added", body: "Successfully added to your collection.", bg: "success" },

@@ -1,3 +1,5 @@
+import { applyBatchCredits } from "../comics/domain/batchCredits";
+import { dropStaleCover } from "../comics/domain/cover";
 import { ComicBook } from "../interfaces/ComicBook";
 import { normalizeComicBook } from "../utils/normalizeComicBook";
 import { getComicKey } from "../utils/comicKeys";
@@ -16,15 +18,11 @@ interface UseComicDataUpdatesProps {
 }
 
 const isEmptyValue = (value: unknown): boolean => {
-  return value === undefined || value === null || value === "" || (Array.isArray(value) && value.length === 0);
+  return value === undefined || value === null || value === "";
 };
 
 const shouldClearField = (value: unknown): boolean => {
-  // Check if value is a single space (for text fields)
-  if (value === BATCH_MARKERS.CLEAR_TEXT) return true;
-  // Check if array contains __CLEAR__ marker
-  if (Array.isArray(value) && value.includes(BATCH_MARKERS.CLEAR_FIELD)) return true;
-  return false;
+  return value === BATCH_MARKERS.CLEAR_TEXT;
 };
 
 export function useComicDataUpdates({
@@ -50,6 +48,11 @@ export function useComicDataUpdates({
             (Object.keys(updatedComic) as (keyof ComicBook)[]).forEach((field) => {
               const newValue = updatedComic[field];
 
+              if (field === "creators") {
+                updated.creators = applyBatchCredits(c.creators ?? [], updatedComic.creators ?? []);
+                return;
+              }
+
               // Special handling for comments field in append mode
               if (field === "comments" && appendComments && newValue && !shouldClearField(newValue)) {
                 const existingComment = c.comments || "";
@@ -59,18 +62,14 @@ export function useComicDataUpdates({
               }
               // Check if user wants to clear this field
               else if (shouldClearField(newValue)) {
-                if (Array.isArray(newValue)) {
-                  (updated[field] as string[]) = [];
-                } else {
-                  (updated[field] as string | number | undefined) = "";
-                }
+                (updated[field] as string | number | undefined) = "";
               }
-              // Empty strings and empty arrays mean "no change" in batch mode
+              // Empty strings mean "no change" in batch mode
               else if (!isEmptyValue(newValue)) {
                 (updated[field] as typeof newValue) = newValue;
               }
             });
-            return normalizeComicBook(updated);
+            return dropStaleCover({ before: c, after: normalizeComicBook(updated) });
           }
           return c;
         });
@@ -82,8 +81,10 @@ export function useComicDataUpdates({
       // Single update - normalize the entire comic
       const normalized = normalizeComicBook(updatedComic);
       const key = getComicKey(normalized);
-      setTableData((prev) => prev.map((c) => (getComicKey(c) === key ? normalized : c)));
-      setJsonData(tableData.map((c) => (getComicKey(c) === key ? normalized : c)));
+      const replaceEdited = (c: ComicBook) =>
+        getComicKey(c) === key ? dropStaleCover({ before: c, after: normalized }) : c;
+      setTableData((prev) => prev.map(replaceEdited));
+      setJsonData(tableData.map(replaceEdited));
     }
 
     setShowEditModal(false);

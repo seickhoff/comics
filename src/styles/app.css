@@ -133,3 +133,18 @@
     break-after: avoid;
   }
 }
+
+/* The cover above the comic form */
+.comic-cover {
+  max-width: 16rem;
+}
+
+.comic-cover__image {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.comic-cover__source {
+  font-size: 0.875rem;
+}

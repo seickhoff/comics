@@ -1,5 +1,10 @@
 import type { Clock, UnitOfWork } from "../../shared/application/ports.ts";
-import { refuseOutdated, type CollectionDocument, type StoredCollection } from "../domain/collection.ts";
+import {
+  refuseOlderFormat,
+  refuseOutdated,
+  type CollectionDocument,
+  type StoredCollection,
+} from "../domain/collection.ts";
 import type { CollectionGateway } from "./ports.ts";
 
 export interface CollectionSave {
@@ -38,9 +43,10 @@ export class Collections {
 
   #saveOverCurrent({ memberId, baseRevision, document }: CollectionSave): number {
     const { clock, collections } = this.#deps;
-    const current = collections.revisionOf(memberId);
-    refuseOutdated(baseRevision, current);
-    const revision = current + 1;
+    const current = collections.load(memberId);
+    refuseOutdated(baseRevision, current.revision);
+    refuseOlderFormat(document, current);
+    const revision = current.revision + 1;
     collections.save({ memberId, revision, document, savedAt: clock.now() });
     return revision;
   }

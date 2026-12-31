@@ -1,4 +1,5 @@
 import type { FormEvent } from "react";
+import { ComicCover } from "../../components/ComicCover";
 import { Group, SwitchRow } from "../List";
 import { Sheet } from "../Sheet";
 import { ComicGroup, CreatorsGroup, IssueGroup, ValueGroup } from "./ComicGroups";
@@ -33,6 +34,7 @@ export function ComicSheet({ onClose, ...options }: ComicSheetProps) {
             space.
           </p>
         )}
+        {!form.isBatch && <ComicCover comic={form.comic} />}
         <ComicGroup form={form} />
         <IssueGroup form={form} />
         <VersionGroup form={form} />

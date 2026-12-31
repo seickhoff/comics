@@ -17,6 +17,8 @@ export const defaultColumns: ColumnConfig[] = [
   { key: "condition", label: "Condition", visible: true },
   { key: "writer", label: "Writer", visible: true },
   { key: "artist", label: "Artist", visible: true },
+  { key: "coverArtist", label: "Cover Artist", visible: false },
+  { key: "otherCredit", label: "Other Credits", visible: false },
   { key: "comments", label: "Comments", visible: true },
 ];
 
@@ -38,6 +40,8 @@ export const defaultMobileColumns: ColumnConfig[] = [
   { key: "condition", label: "Condition", visible: false },
   { key: "writer", label: "Writer", visible: false },
   { key: "artist", label: "Artist", visible: false },
+  { key: "coverArtist", label: "Cover Artist", visible: false },
+  { key: "otherCredit", label: "Other Credits", visible: false },
   { key: "comments", label: "Comments", visible: false },
 ];
 

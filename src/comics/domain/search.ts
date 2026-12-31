@@ -17,8 +17,8 @@ export function searchComics(index: SearchIndex, search: string): ComicBook[] {
 }
 
 function searchableText(comic: ComicBook): string {
-  const { title, issue, publisher, year, type, condition, writer, artist, comments } = comic;
+  const { title, issue, publisher, year, type, condition, creators = [], comments } = comic;
   const about = [publisher, year, type, versionLabel(comic), condition];
-  const fields = [title, issue && `#${issue}`, ...about, writer, artist, comments];
+  const fields = [title, issue && `#${issue}`, ...about, ...creators.map(({ name }) => name), comments];
   return fields.flat().filter(Boolean).join(" ").toLowerCase();
 }

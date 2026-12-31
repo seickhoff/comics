@@ -1,8 +1,9 @@
+import { CREDIT_SECTION_KEYS } from "../../comics/domain/credits";
 import { isMonthNumber, MONTHS, monthText } from "../../comics/domain/months";
 import { GradeCode, GradeDescription } from "../../interfaces/ComicBook";
 import { ButtonRow, Group, SwitchRow } from "../List";
 import { ChoiceRow, TextRow, type Choice, type InputHints } from "./FieldRows";
-import { NamesRow } from "./NamesRow";
+import { CreditsRow } from "./CreditsRow";
 import type { ComicSheetForm } from "./useComicSheet";
 
 const NAMES: InputHints = { autoCapitalize: "words" };
@@ -124,23 +125,21 @@ function MonthRow({ form }: GroupProps) {
   );
 }
 
+const CREATORS_NOTE = "Pencils and Inks are optional. With neither, someone is credited simply as an artist.";
+
 export function CreatorsGroup({ form }: GroupProps) {
   return (
-    <Group title="Creators">
-      <NamesRow
-        label="Writers"
-        names={form.comic.writer ?? []}
-        onChange={(names) => form.handleChange("writer", names)}
-        suggestions={form.options.writerOptions}
-        isBatch={form.isBatch}
-      />
-      <NamesRow
-        label="Artists"
-        names={form.comic.artist ?? []}
-        onChange={(names) => form.handleChange("artist", names)}
-        suggestions={form.options.artistOptions}
-        isBatch={form.isBatch}
-      />
+    <Group title="Creators" note={CREATORS_NOTE}>
+      {CREDIT_SECTION_KEYS.map((section) => (
+        <CreditsRow
+          key={section}
+          section={section}
+          credits={form.comic.creators ?? []}
+          onChange={(creators) => form.handleChange("creators", creators)}
+          suggestions={form.options.creatorOptions[section]}
+          isBatch={form.isBatch}
+        />
+      ))}
     </Group>
   );
 }

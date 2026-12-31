@@ -27,7 +27,8 @@ A web app for organizing a comic book collection, with a desktop layout and an i
 - **Multi-Column Sorting**: Intelligent sorting that handles titles with "The" prefix
 - **Versions**: Record how a copy was sold (newsstand or direct), its printing and its cover price, and split mixed copies into their own rows
 - **Auto-Complete**: Field suggestions based on your existing collection
-- **Names**: Writers and artists are kept as "Gene Colan" and sorted by last name. "Colan, Gene" is turned around when it is typed or imported
+- **Creators**: Credit writers, artists, cover artists and others, and mark who did pencils, inks, colors, letters or editing when you know
+- **Names**: Creators are kept as "Gene Colan" and sorted by last name. "Colan, Gene" is turned around when it is typed or imported
 
 ### Batch Operations
 
@@ -182,8 +183,11 @@ Collections are stored as JSON arrays with the following structure:
     "quantity": 1,
     "value": "500000.00",
     "condition": "VF",
-    "writer": ["Stan Lee"],
-    "artist": ["Steve Ditko"],
+    "creators": [
+      { "name": "Stan Lee", "role": "WRITER" },
+      { "name": "Steve Ditko", "role": "PENCILER" },
+      { "name": "Steve Ditko", "role": "INKER" }
+    ],
     "comments": "First appearance"
   }
 ]
@@ -199,6 +203,23 @@ All four are optional, and hidden in the desktop table until you turn their colu
 | `printing`      | `1st` to `10th`, `Reprint` (number unknown) or `Diamond reprint` |
 | `coverPrice`    | The price on the cover, such as `0.35`                           |
 | `coverCurrency` | `USD`, `CAD`, `GBP` or `AUD`. `USD` when there is only a price   |
+
+### Creators
+
+Each credit is one person and one role, so someone who did two things has two credits.
+
+| Role                                      | Shown under   |
+| ----------------------------------------- | ------------- |
+| `WRITER`                                  | Writers       |
+| `ARTIST`, `PENCILER`, `INKER`             | Artists       |
+| `COVER_ARTIST`                            | Cover artists |
+| `COLORIST`, `LETTERER`, `EDITOR`, `OTHER` | Other credits |
+
+`ARTIST` means the specific job isn't known. It doesn't mean penciler. Files with the older `writer` and `artist` lists still import, as `WRITER` and `ARTIST`.
+
+### Covers
+
+A comic's optional `coverId` is its issue number in the [Grand Comics Database](https://www.comics.org). The API serves the picture from `DATA_DIR/covers/<coverId>.webp` to signed-in members. Pictures aren't part of the collection or its exports. Changing a comic's issue number removes its `coverId`.
 
 ### Grade Codes
 

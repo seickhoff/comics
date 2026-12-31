@@ -19,6 +19,7 @@ import { RandomSecrets } from "./infrastructure/security/random-secrets.ts";
 import { WebAuthnAuthority } from "./infrastructure/security/webauthn-authority.ts";
 import { adminRoutes } from "./infrastructure/web/admin-routes.ts";
 import { collectionRoutes } from "./infrastructure/web/collection-routes.ts";
+import { coverRoutes } from "./infrastructure/web/cover-routes.ts";
 import { Gate } from "./infrastructure/web/gate.ts";
 import { inviteRoutes } from "./infrastructure/web/invite-routes.ts";
 import { passkeyLinkRoutes } from "./infrastructure/web/passkey-link-routes.ts";
@@ -60,6 +61,7 @@ export function createApp(useCases: UseCases, configuration: Configuration): Exp
     inviteRoutes(dependencies),
     passkeyLinkRoutes(dependencies),
     collectionRoutes(dependencies),
+    coverRoutes({ dataDir: configuration.dataDir, gate }),
     adminRoutes(dependencies),
   ]);
 }

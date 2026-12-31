@@ -1,4 +1,4 @@
-import type { ComicBook, GradeCode } from "./ComicBook";
+import type { ColumnKey, GradeCode } from "./ComicBook";
 
 export const SORT_DIRECTION = { ascending: "asc", descending: "desc" } as const;
 
@@ -6,7 +6,7 @@ export type SortDirection = (typeof SORT_DIRECTION)[keyof typeof SORT_DIRECTION]
 
 /** The sorting of one table: the first entry counts first. */
 export type SortConfig = {
-  key: keyof ComicBook;
+  key: ColumnKey;
   direction: SortDirection;
 }[];
 

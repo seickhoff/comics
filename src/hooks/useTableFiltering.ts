@@ -1,3 +1,4 @@
+import { columnValue } from "../comics/domain/columnValue";
 import { ComicBook, ColumnConfig, ColumnKey } from "../interfaces/ComicBook";
 
 interface UseTableFilteringProps {
@@ -20,7 +21,7 @@ export function useTableFiltering({ data, filters, useOrFiltering }: UseTableFil
 
   const filteredData = data.filter((item) => {
     const checks = columnsWithFilters.map(({ key, filterValue }) => {
-      const val = item[key];
+      const val = columnValue(item, key);
       try {
         const regex = new RegExp(filterValue, "i");
         if (Array.isArray(val)) return val.some((v) => regex.test(String(v)));

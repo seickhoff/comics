@@ -1,6 +1,6 @@
 import { ArrowDown, ArrowUp } from "@phosphor-icons/react";
 import { useAppContext } from "../hooks/useAppContext";
-import type { ComicBook } from "../interfaces/ComicBook";
+import type { ColumnKey } from "../interfaces/ComicBook";
 import { SORT_DIRECTION, type SortConfig } from "../interfaces/Settings";
 import { ButtonRow, Group } from "./List";
 import { Sheet } from "./Sheet";
@@ -8,7 +8,7 @@ import { ICON_SIZE } from "./sizes.constants";
 
 interface SortSheetProps {
   sortConfig: SortConfig;
-  toggleSort: (key: keyof ComicBook) => void;
+  toggleSort: (key: ColumnKey) => void;
   reset: () => void;
   onClose: () => void;
 }

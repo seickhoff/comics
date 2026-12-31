@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
+import { sharedCredits } from "../comics/domain/batchCredits";
 import { ComicBook } from "../interfaces/ComicBook";
 import { getComicKey } from "../utils/comicKeys";
 
@@ -55,22 +56,16 @@ export function useTableSelection({
       const firstValue = firstComic[field];
       const allMatch = selectedComics.every((c) => {
         const value = c[field];
-        if (Array.isArray(firstValue) && Array.isArray(value)) {
-          return JSON.stringify([...firstValue].sort()) === JSON.stringify([...value].sort());
-        }
         return String(value) === String(firstValue);
       });
 
       if (allMatch) {
         (mergedComic[field] as typeof firstValue) = firstValue;
       } else {
-        if (Array.isArray(firstValue)) {
-          (mergedComic[field] as string[]) = [];
-        } else {
-          (mergedComic[field] as string | number | undefined) = "";
-        }
+        (mergedComic[field] as string | number | undefined) = "";
       }
     });
+    mergedComic.creators = sharedCredits(selectedComics.map(({ creators = [] }) => creators));
 
     setSelectedComic(mergedComic as ComicBook);
     setIsBatchMode(true);

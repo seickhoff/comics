@@ -32,7 +32,7 @@ const spidey = comic({
   year: "1964",
   month: "05",
   value: "50",
-  writer: ["Stan Lee"],
+  creators: [{ name: "Stan Lee", role: "WRITER" }],
 });
 const batman = comic({ title: "Batman", publisher: "DC", year: "1940", month: "4", value: "10", quantity: 2 });
 const undated = comic({ title: "Thor", year: "", month: "", value: "oops" });

@@ -36,6 +36,21 @@ describe("opening a collection", () => {
     expect([droppedEdits, drafts.find(MEMBER)]).toEqual([true, undefined]);
   });
 
+  it("drops edits from an older version of the app, which could not read the creators", async () => {
+    server.stored = { revision: 3, document: documentWith("Hulk") };
+    drafts.keep(MEMBER, { baseRevision: 3, document: { ...documentWith("Thor"), format: 1 } });
+    const { collection, droppedEdits } = await opening.open(MEMBER);
+    expect(titlesIn(collection.document)).toEqual(["Hulk"]);
+    expect(droppedEdits).toBe(true);
+  });
+
+  it("keeps edits from an older version when the saved collection is just as old", async () => {
+    const [saved, edited] = ["Hulk", "Thor"].map((title) => ({ ...documentWith(title), format: 1 }));
+    server.stored = { revision: 3, document: saved };
+    drafts.keep(MEMBER, { baseRevision: 3, document: edited });
+    expect(titlesIn((await opening.open(MEMBER)).collection.document)).toEqual(["Thor"]);
+  });
+
   it("says nothing when the older edits had arrived after all", async () => {
     server.stored = { revision: 3, document: documentWith("Thor") };
     drafts.keep(MEMBER, { baseRevision: 2, document: documentWith("Thor") });

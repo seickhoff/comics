@@ -279,6 +279,30 @@ html[data-shell="ios"] body::before {
   font-size: var(--text-sm);
 }
 
+.ios .comic-cover {
+  max-width: none;
+  margin: 0 var(--space-4) var(--space-6);
+}
+
+.ios .comic-cover__image {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+}
+
+.ios .comic-cover__source {
+  margin-top: var(--space-2);
+  color: var(--on-backdrop-soft);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+.ios .comic-cover__source a {
+  color: inherit;
+}
+
 .ios .group__rows {
   overflow: hidden;
 }
@@ -504,6 +528,28 @@ html[data-shell="ios"] body::before {
 
 .ios .names-row__input {
   text-align: left;
+}
+
+.credit-lines {
+  display: grid;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+
+.credit-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.ios .chip[aria-pressed] {
+  color: var(--text-faint);
+}
+
+.ios .chip[aria-pressed="true"] {
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 .name-list {

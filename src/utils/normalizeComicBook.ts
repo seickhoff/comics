@@ -1,4 +1,5 @@
 import { ComicBook, GradeCode } from "../interfaces/ComicBook";
+import { readCredits, type SavedCredits } from "../comics/domain/savedCredits";
 import { DEFAULT_CURRENCY } from "../comics/domain/version";
 import { generateUUID } from "./uuid";
 
@@ -9,7 +10,7 @@ import { generateUUID } from "./uuid";
  * @param raw - Raw comic book data (from JSON or user input)
  * @returns Normalized ComicBook object with correct data types
  */
-export function normalizeComicBook(raw: Partial<ComicBook>): ComicBook {
+export function normalizeComicBook(raw: Partial<ComicBook> & SavedCredits): ComicBook {
   // Helper to safely convert to number
   const toNumber = (val: unknown, defaultValue: number = 0): number => {
     if (val === null || val === undefined || val === "") return defaultValue;
@@ -21,12 +22,6 @@ export function normalizeComicBook(raw: Partial<ComicBook>): ComicBook {
   const toString = (val: unknown, defaultValue: string = ""): string => {
     if (val === null || val === undefined) return defaultValue;
     return String(val);
-  };
-
-  // Helper to ensure array type
-  const toArray = (val: unknown): string[] => {
-    if (Array.isArray(val)) return val.map(String).filter((v) => v.trim() !== "");
-    return [];
   };
 
   // Normalize month to 2-digit format if provided
@@ -66,9 +61,9 @@ export function normalizeComicBook(raw: Partial<ComicBook>): ComicBook {
     printing: toOptional(raw.printing),
     coverPrice,
     coverCurrency: coverPrice && (toOptional(raw.coverCurrency) ?? DEFAULT_CURRENCY),
-    writer: toArray(raw.writer),
-    artist: toArray(raw.artist),
+    creators: readCredits(raw),
     comments:
       raw.comments !== null && raw.comments !== undefined && raw.comments !== "" ? toString(raw.comments) : undefined,
+    coverId: toOptional(raw.coverId),
   };
 }

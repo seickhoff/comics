@@ -18,7 +18,7 @@ export const APP_CONFIG = {
 
   // File export metadata
   EXPORT: {
-    FORMAT_VERSION: "2.0",
+    FORMAT_VERSION: "3.0",
     GENERATOR: "Comic Book Collection Manager",
   },
 

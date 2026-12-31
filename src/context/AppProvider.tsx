@@ -4,7 +4,7 @@ import { ColumnConfig, ColumnKey, ComicBook } from "../interfaces/ComicBook";
 import { useIsMobile } from "../hooks/useIsMobile";
 import { useCollectionSync } from "../collection/adapters/useCollectionSync";
 import type { OpenedCollection } from "../collection/application/collectionOpening";
-import type { CollectionDocument } from "../collection/domain/collectionDocument";
+import { COLLECTION_FORMAT, type CollectionDocument } from "../collection/domain/collectionDocument";
 
 interface AppProviderProps {
   opened: OpenedCollection;
@@ -36,6 +36,7 @@ export const AppProvider = ({ opened, onSignedOut, children }: AppProviderProps)
   // The keys stay in the same order as in restoreDocument, because the two are compared as JSON.
   const document = useMemo<CollectionDocument>(
     () => ({
+      format: COLLECTION_FORMAT,
       fileName,
       columns,
       mobileColumns,

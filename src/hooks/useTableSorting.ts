@@ -1,10 +1,11 @@
 import { useState, useEffect, useRef } from "react";
+import { columnValue } from "../comics/domain/columnValue";
 import { sortName } from "../comics/domain/personName";
-import { ComicBook } from "../interfaces/ComicBook";
+import { ColumnKey, ComicBook } from "../interfaces/ComicBook";
 import { normalizeTitle } from "../utils/comicSorting";
 
 type SortDirection = "asc" | "desc";
-export type SortConfig = { key: keyof ComicBook; direction: SortDirection }[];
+export type SortConfig = { key: ColumnKey; direction: SortDirection }[];
 
 /** Sorts after everything else, for comics without a value in the field. */
 const LAST = "\uffff";
@@ -57,7 +58,7 @@ export function useTableSorting({ tableId, data, tableSortConfig, setTableSortCo
     }
   }, [sortConfig, tableId, tableSortConfig, setTableSortConfig]);
 
-  const toggleSort = (key: keyof ComicBook) => {
+  const toggleSort = (key: ColumnKey) => {
     setSortConfig((prev) => {
       const existing = prev.find((s) => s.key === key);
       if (!existing) return [...prev, { key, direction: "asc" }];
@@ -68,8 +69,8 @@ export function useTableSorting({ tableId, data, tableSortConfig, setTableSortCo
 
   const sortedData = [...data].sort((a, b) => {
     for (const { key, direction } of sortConfig) {
-      let aValue = a[key] ?? LAST;
-      let bValue = b[key] ?? LAST;
+      let aValue = columnValue(a, key) ?? LAST;
+      let bValue = columnValue(b, key) ?? LAST;
 
       if (key === "title") {
         aValue = normalizeTitle(String(aValue));

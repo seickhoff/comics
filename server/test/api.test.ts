@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -73,7 +73,13 @@ async function start(t: TestContext) {
     const joined = await browser.join(tokenIn(invite.body.url), name);
     return { browser, phone: joined.phone, id: joined.body.id as string };
   };
+  const addCover = (id: string, picture: string) => {
+    mkdirSync(join(dataDir, "covers"), { recursive: true });
+    writeFileSync(join(dataDir, "covers", `${id}.webp`), picture);
+  };
   return {
+    base,
+    addCover,
     clock: time,
     services,
     admin,
@@ -165,6 +171,19 @@ test("an out-of-date save is refused and changes nothing", async (t) => {
   assert.equal((await admin.call("PUT", "/api/collection", { baseRevision: 2, document: [] })).status, 400);
 });
 
+test("an older version of the app cannot save over a newer format", async (t) => {
+  const { admin } = await start(t);
+  const save = async (baseRevision: number, document: object) =>
+    (await admin.call("PUT", "/api/collection", { baseRevision, document })).status;
+  const newer = { format: 2, ...comics("Hulk") };
+  assert.equal(await save(0, comics("Hulk")), 200);
+  assert.equal(await save(1, newer), 200);
+  assert.equal(await save(2, comics("Thor")), 409);
+  assert.equal(await save(2, { format: "9", ...comics("Thor") }), 409);
+  assert.deepEqual((await admin.call("GET", "/api/collection")).body, { revision: 2, document: newer });
+  assert.equal(await save(2, newer), 200);
+});
+
 test("members cannot use admin routes", async (t) => {
   const { addMember, adminId } = await start(t);
   const { browser } = await addMember("ann");
@@ -233,4 +252,26 @@ test("my own link adds a device; an admin's link replaces every device", async (
 test("the session cookie is Secure exactly when the site is served over https", () => {
   assert.equal(readConfiguration({ APP_ORIGIN: "https://comics.example" }).cookieSecure, true);
   assert.equal(readConfiguration({ APP_ORIGIN: "http://localhost:5181" }).cookieSecure, false);
+});
+
+test("covers are for members, and their browsers keep them", async (t) => {
+  const { base, admin, addCover } = await start(t);
+  addCover("36420", "a picture");
+  const cover = (id: string, cookie = admin.cookie) => fetch(`${base}/api/covers/${id}`, { headers: { cookie } });
+
+  const found = await cover("36420");
+  assert.equal(found.status, 200);
+  assert.equal(found.headers.get("content-type"), "image/webp");
+  assert.match(found.headers.get("cache-control")!, /^private, max-age=31536000, immutable$/);
+  assert.equal(await found.text(), "a picture");
+  assert.equal((await cover("36420", "")).status, 401);
+});
+
+test("a cover that isn't there is not found, and that answer is not kept", async (t) => {
+  const { base, admin } = await start(t);
+  for (const id of ["1", "..%2Fcomics.db", "abc"]) {
+    const answer = await fetch(`${base}/api/covers/${id}`, { headers: { cookie: admin.cookie } });
+    assert.equal(answer.status, 404);
+    assert.equal(answer.headers.get("cache-control"), "no-store");
+  }
 });

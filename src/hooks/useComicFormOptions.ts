@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { COMIC_TYPES } from "../comics/domain/comicTypes";
+import { CREDIT_SECTION_KEYS, namesIn, type CreditSectionKey } from "../comics/domain/credits";
 import { compareNames } from "../comics/domain/personName";
 import { ComicBook } from "../interfaces/ComicBook";
 
@@ -8,13 +9,21 @@ import { ComicBook } from "../interfaces/ComicBook";
  * Used to populate datalist options in the form
  */
 function getUniqueValues<T extends keyof ComicBook>(comics: ComicBook[], key: T): string[] {
-  const values = comics.flatMap((c) => {
-    const v = c[key];
-    if (Array.isArray(v)) return v.map(String);
-    return [String(v ?? "")];
-  });
+  const values = comics.map((c) => String(c[key] ?? ""));
   const unique = Array.from(new Set(values.filter((v) => v.trim() !== "")));
   return unique.sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+}
+
+/** Who to suggest in each section of the credits: everyone already in it, by last name. */
+function suggestCreators(comics: ComicBook[]): Record<CreditSectionKey, string[]> {
+  const everyoneIn = (sections: CreditSectionKey[]) => {
+    const names = comics.flatMap(({ creators = [] }) => sections.flatMap((section) => namesIn(creators, section)));
+    return [...new Set(names)].sort(compareNames);
+  };
+  // Artists draw covers too, and anyone might have done something else.
+  const artists = everyoneIn(["artist", "coverArtist"]);
+  const everyone = everyoneIn(CREDIT_SECTION_KEYS);
+  return { writer: everyoneIn(["writer"]), artist: artists, coverArtist: artists, otherCredit: everyone };
 }
 
 /**
@@ -32,8 +41,7 @@ export function useComicFormOptions(existingComics: ComicBook[]) {
     () => [...new Set([...COMIC_TYPES, ...getUniqueValues(existingComics, "type")])],
     [existingComics]
   );
-  const writerOptions = useMemo(() => getUniqueValues(existingComics, "writer").sort(compareNames), [existingComics]);
-  const artistOptions = useMemo(() => getUniqueValues(existingComics, "artist").sort(compareNames), [existingComics]);
+  const creatorOptions = useMemo(() => suggestCreators(existingComics), [existingComics]);
 
   return {
     titleOptions,
@@ -44,7 +52,6 @@ export function useComicFormOptions(existingComics: ComicBook[]) {
     monthOptions,
     yearOptions,
     typeOptions,
-    writerOptions,
-    artistOptions,
+    creatorOptions,
   };
 }

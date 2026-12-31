@@ -40,6 +40,7 @@ export function rankCollection(statistics: CollectionStatistics): Ranking[] {
     { id: "titles", title: "Titles", items: statistics.allTitlesByCount.map(rankTitle) },
     { id: "writers", title: "Writers", items: statistics.allWriters.map(rankName("writer")) },
     { id: "artists", title: "Artists", items: statistics.allArtists.map(rankName("artist")) },
+    { id: "cover-artists", title: "Cover Artists", items: statistics.allCoverArtists.map(rankName("coverArtist")) },
     { id: "publishers", title: "Publishers", items: statistics.allPublishers.map(rankName("publisher")) },
     { id: "conditions", title: "Condition", items: statistics.conditionBreakdown.map(rankCondition) },
     { id: "decades", title: "Decades", items: statistics.comicsByDecade.map(rankDecade) },
@@ -65,7 +66,7 @@ function rankTitle({ title, publisher, volume, count }: Series & { count: number
   };
 }
 
-function rankName(field: "writer" | "artist" | "publisher"): (tally: Tally) => RankedItem {
+function rankName(field: "writer" | "artist" | "coverArtist" | "publisher"): (tally: Tally) => RankedItem {
   return ({ name, count }) => ({
     label: name,
     value: count.toLocaleString(),

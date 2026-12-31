@@ -1,8 +1,8 @@
 import { Form, Button, Row, Col } from "react-bootstrap";
 import { ComicBook, GradeCode, GradeDescription } from "../interfaces/ComicBook";
 import { ComicFormOptions, useComicForm } from "../comics/adapters/useComicForm";
-import { BATCH_MARKERS } from "../config/constants";
-import { NamesSelect } from "./NamesSelect";
+import { ComicCover } from "./ComicCover";
+import { CreatorFields } from "./CreatorFields";
 import { VersionFields } from "./VersionFields";
 
 interface ComicFormProps extends Omit<ComicFormOptions, "onSubmit"> {
@@ -48,8 +48,7 @@ export function ComicForm({
     monthOptions,
     yearOptions,
     typeOptions,
-    writerOptions,
-    artistOptions,
+    creatorOptions,
   } = options;
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -73,6 +72,7 @@ export function ComicForm({
           incrementing month/year automatically.
         </div>
       )}
+      {!isBatchMode && <ComicCover comic={comic} />}
       <Row className="g-3">
         {/* Title */}
         <Col lg={5}>
@@ -255,43 +255,12 @@ export function ComicForm({
 
         <VersionFields comic={comic} handleChange={handleChange} isBatchMode={isBatchMode} />
 
-        {/* Writers */}
-        <Col lg={6}>
-          <Form.Label>Writers</Form.Label>
-          <NamesSelect
-            names={comic.writer || []}
-            suggestions={writerOptions}
-            onChange={(names) => handleChange("writer", names)}
-            leadingOption={
-              isBatchMode ? { value: BATCH_MARKERS.CLEAR_FIELD, label: "⚠️ Clear All Writers" } : undefined
-            }
-            placeholder={isBatchMode ? "No change (leave as is)" : "Select writers..."}
-          />
-          {isBatchMode && (
-            <Form.Text className="text-muted">
-              Empty = no change. Select "Clear All Writers" to remove all writers.
-            </Form.Text>
-          )}
-        </Col>
-
-        {/* Artists */}
-        <Col lg={6}>
-          <Form.Label>Artists</Form.Label>
-          <NamesSelect
-            names={comic.artist || []}
-            suggestions={artistOptions}
-            onChange={(names) => handleChange("artist", names)}
-            leadingOption={
-              isBatchMode ? { value: BATCH_MARKERS.CLEAR_FIELD, label: "⚠️ Clear All Artists" } : undefined
-            }
-            placeholder={isBatchMode ? "No change (leave as is)" : "Select artists..."}
-          />
-          {isBatchMode && (
-            <Form.Text className="text-muted">
-              Empty = no change. Select "Clear All Artists" to remove all artists.
-            </Form.Text>
-          )}
-        </Col>
+        <CreatorFields
+          credits={comic.creators ?? []}
+          suggestions={creatorOptions}
+          onChange={(creators) => handleChange("creators", creators)}
+          isBatchMode={isBatchMode}
+        />
 
         {/* Comments */}
         <Col lg={12}>

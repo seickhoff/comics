@@ -267,6 +267,29 @@ test("covers are for members, and their browsers keep them", async (t) => {
   assert.equal((await cover("36420", "")).status, 401);
 });
 
+test("a member's cover photo is stored and served back to members", async (t) => {
+  const { base, admin } = await start(t);
+  const send = (body: Buffer, { type = "image/jpeg", cookie = admin.cookie } = {}) =>
+    fetch(`${base}/api/covers`, {
+      method: "POST",
+      headers: { cookie, "content-type": type },
+      body: new Uint8Array(body),
+    });
+  const photo = Buffer.concat([Buffer.from("ffd8ff", "hex"), Buffer.from("a photo")]);
+
+  const kept = await send(photo);
+  assert.equal(kept.status, 201);
+  const { coverId } = (await kept.json()) as { coverId: string };
+  const found = await fetch(`${base}/api/covers/${coverId}`, { headers: { cookie: admin.cookie } });
+  assert.equal(found.headers.get("content-type"), "image/jpeg");
+  assert.deepEqual(Buffer.from(await found.arrayBuffer()), photo);
+
+  assert.equal((await send(photo, { cookie: "" })).status, 401);
+  assert.equal((await send(Buffer.from("<script>"))).status, 400);
+  assert.equal((await send(photo, { type: "text/html" })).status, 400);
+  assert.equal((await send(Buffer.concat([photo, Buffer.alloc(700_000)]))).status, 413);
+});
+
 test("a cover that isn't there is not found, and that answer is not kept", async (t) => {
   const { base, admin } = await start(t);
   for (const id of ["1", "..%2Fcomics.db", "abc"]) {

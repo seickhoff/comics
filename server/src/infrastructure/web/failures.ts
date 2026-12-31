@@ -18,7 +18,7 @@ const REFUSAL_STATUS: Readonly<Record<RefusalKind, number>> = {
 
 /** What Express itself reports about a body it could not take. */
 const BODY_FAILURES: readonly Failure[] = [
-  { status: HTTP_STATUS.contentTooLarge, message: "This collection is too large to save." },
+  { status: HTTP_STATUS.contentTooLarge, message: "This is too large to save." },
   { status: HTTP_STATUS.badRequest, message: "The request could not be read." },
 ];
 

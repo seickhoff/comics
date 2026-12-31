@@ -1,12 +1,14 @@
 import { Departure } from "./account/application/departure";
 import { Entrance } from "./account/application/entrance";
 import { CollectionOpening } from "./collection/application/collectionOpening";
+import { BrowserDarkroom } from "./infrastructure/browserDarkroom";
 import { BrowserPasskeys } from "./infrastructure/browserPasskeys";
 import { BrowserSharing } from "./infrastructure/browserSharing";
 import { BrowserWindow } from "./infrastructure/browserWindow";
 import { httpInvites, httpPasskeyLinks, httpPeople, httpSessions } from "./infrastructure/httpAccounts";
 import { HttpClient } from "./infrastructure/httpClient";
 import { httpCollections } from "./infrastructure/httpCollections";
+import { httpCovers } from "./infrastructure/httpCovers";
 import { LocalDrafts } from "./infrastructure/localDrafts";
 import { DocumentPhoneLook } from "./infrastructure/documentPhoneLook";
 import type { Services } from "./shared/adapters/services";
@@ -30,6 +32,8 @@ export function createServices(): Services {
     fileSharer: sharing,
     confirmation: appWindow,
     wakeUpCall,
+    darkroom: new BrowserDarkroom(),
+    covers: httpCovers(http),
     phoneLook: new DocumentPhoneLook(),
   };
 }

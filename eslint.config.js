@@ -33,7 +33,7 @@ export default tseslint.config(
     files: [
       "server/src/**/*.ts",
       "scripts/**/*.ts",
-      "src/{account,collection,comics,infrastructure,mobile,shared}/**/*.{ts,tsx}",
+      "src/{account,collection,comics,covers,infrastructure,mobile,shared}/**/*.{ts,tsx}",
       "src/*.{ts,tsx}",
       "src/pages/Account.tsx",
     ],

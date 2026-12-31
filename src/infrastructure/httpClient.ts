@@ -18,6 +18,10 @@ export class HttpClient {
     return this.#request<T>(path, { method: "POST", ...jsonBody(body) });
   }
 
+  postFile<T>(path: string, file: Blob): Promise<T> {
+    return this.#request<T>(path, { method: "POST", headers: { "Content-Type": file.type }, body: file });
+  }
+
   put<T>(path: string, body: unknown): Promise<T> {
     return this.#request<T>(path, { method: "PUT", ...jsonBody(body) });
   }

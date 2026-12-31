@@ -5,6 +5,7 @@ import type { LinkSharer, PasskeyLinkServer, PeopleServer, SessionServer } from 
 import type { CollectionOpening } from "../../collection/application/collectionOpening";
 import type { CollectionSyncDependencies } from "../../collection/application/collectionSync";
 import type { FileSharer } from "../../collection/application/exportPorts";
+import type { CoverServer, Darkroom } from "../../covers/application/ports";
 import type { Confirmation, PhoneLook } from "../application/ports";
 import type { WakeUpCall } from "../application/wakeUpCall";
 
@@ -21,6 +22,8 @@ export interface Services {
   readonly fileSharer: FileSharer;
   readonly confirmation: Confirmation;
   readonly wakeUpCall: WakeUpCall;
+  readonly darkroom: Darkroom;
+  readonly covers: CoverServer;
   readonly phoneLook: PhoneLook;
 }
 

@@ -54,6 +54,8 @@ export function generateBulkComics(
       issue: String(currentIssue),
       month: String(currentMonth).padStart(2, "0"),
       year: String(currentYear),
+      // A photo shows one of the issues, not all of them.
+      coverId: end > start ? undefined : baseComic.coverId,
     } as ComicBook);
 
     currentIssue++;

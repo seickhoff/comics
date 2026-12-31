@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { coverPath } from "../comics/domain/cover";
+import { coverPath, isOwnPhoto } from "../comics/domain/cover";
 import type { ComicBook } from "../interfaces/ComicBook";
 
 /** Holds the space of a typical cover until the picture arrives. */
@@ -26,11 +26,20 @@ function CoverPicture({ coverId, label }: { coverId: string; label: string }) {
         onError={() => setIsMissing(true)}
       />
       <figcaption className="comic-cover__source">
-        Cover from the{" "}
-        <a href={`${SOURCE.url}${coverId}/`} target="_blank" rel="noreferrer">
-          {SOURCE.name}
-        </a>
+        <CoverSource coverId={coverId} />
       </figcaption>
     </figure>
+  );
+}
+
+function CoverSource({ coverId }: { coverId: string }) {
+  if (isOwnPhoto(coverId)) return "Your photo";
+  return (
+    <>
+      Cover from the{" "}
+      <a href={`${SOURCE.url}${coverId}/`} target="_blank" rel="noreferrer">
+        {SOURCE.name}
+      </a>
+    </>
   );
 }

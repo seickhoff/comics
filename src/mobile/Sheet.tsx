@@ -28,7 +28,7 @@ export function Sheet({ title, onClose, closeLabel = "Cancel", action, full, chi
     const opener = document.activeElement;
     panel.current?.focus();
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === KEY.escape) close.current();
+      if (event.key === KEY.escape && panel.current === topSheet()) close.current();
     };
     document.addEventListener("keydown", onKeyDown);
     return () => {
@@ -75,4 +75,9 @@ export function Sheet({ title, onClose, closeLabel = "Cancel", action, full, chi
     </div>,
     document.body
   );
+}
+
+/** One sheet can open over another, and the Escape key is only for the top one. */
+function topSheet(): Element | undefined {
+  return [...document.querySelectorAll(".sheet")].pop();
 }

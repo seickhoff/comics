@@ -6,6 +6,7 @@ import { PasskeyLinks } from "./accounts/application/passkey-links.ts";
 import { People } from "./accounts/application/people.ts";
 import { Sessions } from "./accounts/application/sessions.ts";
 import { Collections } from "./collections/application/collections.ts";
+import { CoverFiles } from "./infrastructure/covers/cover-files.ts";
 import type { Configuration } from "./infrastructure/configuration.ts";
 import { SqliteUnitOfWork, type Db } from "./infrastructure/persistence/database.ts";
 import { SqliteCeremonies } from "./infrastructure/persistence/sqlite-ceremonies.ts";
@@ -61,7 +62,7 @@ export function createApp(useCases: UseCases, configuration: Configuration): Exp
     inviteRoutes(dependencies),
     passkeyLinkRoutes(dependencies),
     collectionRoutes(dependencies),
-    coverRoutes({ dataDir: configuration.dataDir, gate }),
+    coverRoutes({ covers: new CoverFiles(configuration.dataDir), gate }),
     adminRoutes(dependencies),
   ]);
 }

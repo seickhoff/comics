@@ -303,6 +303,99 @@ html[data-shell="ios"] body::before {
   color: inherit;
 }
 
+/* Photographing a cover */
+
+.button-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-5);
+  margin: 0 var(--space-4) var(--space-6);
+}
+
+.ios .button-pair .button {
+  gap: var(--space-3);
+  padding: 0 var(--space-4);
+}
+
+.cover-photo__frame {
+  position: relative;
+  margin: var(--space-6) var(--space-6) 0;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.cover-photo__picture {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-card);
+}
+
+.cover-photo__lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.cover-photo__outline {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: var(--outline-width);
+  vector-effect: non-scaling-stroke;
+}
+
+.ios .corner-handle {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: var(--touch);
+  height: var(--touch);
+  margin: calc(var(--touch) / -2) 0 0 calc(var(--touch) / -2);
+  border-radius: 50%;
+  touch-action: none;
+}
+
+.corner-handle::after {
+  content: "";
+  width: var(--handle-dot);
+  height: var(--handle-dot);
+  border: var(--outline-width) solid var(--accent);
+  border-radius: 50%;
+  box-shadow: var(--shadow-knob);
+}
+
+.loupe {
+  position: absolute;
+  top: var(--space-4);
+  width: var(--loupe-size);
+  height: var(--loupe-size);
+  overflow: hidden;
+  border: var(--outline-width) solid var(--knob);
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: var(--shadow-toast);
+  pointer-events: none;
+}
+
+.loupe[data-side="left"] {
+  left: var(--space-4);
+}
+
+.loupe[data-side="right"] {
+  right: var(--space-4);
+}
+
+.loupe :is(canvas, svg) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
 .ios .group__rows {
   overflow: hidden;
 }

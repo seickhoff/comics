@@ -23,7 +23,7 @@ export interface ComicBook {
   /** Everyone credited, with what they did. */
   creators?: Credit[];
   comments?: string;
-  /** The Grand Comics Database issue whose cover this comic shows. */
+  /** The cover it shows: a Grand Comics Database issue number, or "photo-" and an id for the person's own photo. */
   coverId?: string;
 }
 

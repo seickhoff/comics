@@ -89,6 +89,9 @@
   --tab-glyph-size: 26px;
   --back-height: 36px;
   --row-height: 48px;
+  --loupe-size: 132px;
+  --handle-dot: 22px;
+  --outline-width: 2px;
   --name-list-height: calc(var(--row-height) * 4.5);
   --keyboard-room: 60vh;
   --field-height: 46px;

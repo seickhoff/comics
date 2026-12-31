@@ -15,6 +15,7 @@ A web app for organizing a comic book collection, with a desktop layout and an i
 ### iPhone Layout
 
 - Five tabs: Comics, Summary, Add, Heatmap and More
+- Photograph a comic to use as its cover, cropped and straightened automatically
 - Tap a comic to edit it, swipe left to delete, or tap Select to change several
 - Light, dark or automatic appearance
 - Runs full screen from the Home Screen: in Safari, tap Share, then **Add to Home Screen**
@@ -220,6 +221,8 @@ Each credit is one person and one role, so someone who did two things has two cr
 ### Covers
 
 A comic's optional `coverId` is its issue number in the [Grand Comics Database](https://www.comics.org). The API serves the picture from `DATA_DIR/covers/<coverId>.webp` to signed-in members. Pictures aren't part of the collection or its exports. Changing a comic's issue number removes its `coverId`.
+
+On iPhone, **Take Photo** in the comic form makes a cover from your own copy. The app finds the comic's corners, straightens it, and lets you rotate it or fix the corners. It then sends an 800-pixel-wide JPEG of roughly 130 KB to `POST /api/covers`, which stores it as `DATA_DIR/covers/photo-<id>.jpg`. The comic's `coverId` becomes `photo-<id>`, and changing its issue number keeps it. Exports hold only the id, so back up the volume to keep the photos themselves.
 
 ### Grade Codes
 

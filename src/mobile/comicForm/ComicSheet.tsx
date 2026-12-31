@@ -1,5 +1,6 @@
 import type { FormEvent } from "react";
 import { ComicCover } from "../../components/ComicCover";
+import { CoverPhotoPicker } from "../coverPhoto/CoverPhotoPicker";
 import { Group, SwitchRow } from "../List";
 import { Sheet } from "../Sheet";
 import { ComicGroup, CreatorsGroup, IssueGroup, ValueGroup } from "./ComicGroups";
@@ -35,6 +36,9 @@ export function ComicSheet({ onClose, ...options }: ComicSheetProps) {
           </p>
         )}
         {!form.isBatch && <ComicCover comic={form.comic} />}
+        {!form.isBatch && !form.isRun && (
+          <CoverPhotoPicker onKeep={(coverId) => form.handleChange("coverId", coverId)} />
+        )}
         <ComicGroup form={form} />
         <IssueGroup form={form} />
         <VersionGroup form={form} />
